@@ -8,23 +8,23 @@
 
 ## English
 
-Home Assistant integration that counts **how often a water softener has regenerated** and tracks the **salt stock**. It notifies you when salt needs to be refilled. It complements the [Boiler Room Scheme Card](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card) but also works without it.
+Home Assistant integration that counts how often a water softener has regenerated and tracks the salt stock. It notifies you when salt needs to be refilled. It complements the [Boiler Room Scheme Card](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card) but also works without it.
 
-<img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Refill salt – device page, 800 px, light theme">
+<img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Refill salt: device page, 800 px, light theme">
 
-The integration is shown in German when Home Assistant is set to German, and in English otherwise.
+The integration uses German when Home Assistant is set to German and English otherwise.
 
 ### How it works
 
-- **Detecting a regeneration:** the softener regenerates at night (e.g. 2–3 am) and uses water. The integration watches the **water meter** (cumulative reading). If more than the **threshold** (default 45 litres) is used within the time window, that counts as **one** regeneration. Evaluation happens one minute after the window ends, so late meter updates still count. The window follows the **softener clock**, which does not switch to daylight saving time by itself (see setting "Softener clock"). A short meter outage or a Home Assistant restart inside the window does not lose the water used meanwhile.
+- **Detecting a regeneration:** the softener regenerates at night (e.g. 2–3 am) and uses water. The integration watches the water meter (cumulative reading). If more than the threshold (default 45 litres) is used within the time window, that counts as one regeneration. Evaluation happens one minute after the window ends, so late meter updates still count. The window follows the softener clock. That clock does not switch to daylight saving time by itself (see setting "Softener clock"). A short meter outage or a Home Assistant restart inside the window does not lose the water used meanwhile.
 - **Calculating the salt stock:** you enter how many kilograms the brine tank holds and how much one regeneration uses. Each detected regeneration reduces the calculated stock.
-- **Warning:** when the remaining stock reaches the warning level (default **3 regenerations**), a notification appears. It stays **until you confirm the refill with the amount in kg**: enter it under "Salt amount refilled" and press "Salt refilled", or call `water_softener_refill_sensor.refill` with `kg`. If the tank is completely full, the "Tank full" button is enough.
+- **Warning:** when the remaining stock reaches the warning level (default 3 regenerations), a notification appears. It stays until you confirm the refill with the amount in kg. Enter the amount under "Salt amount refilled" and press "Salt refilled" or call `water_softener_refill_sensor.refill` with `kg`. If the tank is completely full, the "Tank full" button is enough.
 
 ### Softener behaviour (Aqmos R2D2-32)
 
-- Regenerates at night after its capacity is used, by default between 2 and 3 am. A regeneration usually uses **52–53 litres**; the default threshold of 45 litres detects it reliably.
-- Also regenerates **at the latest 7 days after the last regeneration** (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears; add it with `water_softener_refill_sensor.add_regeneration`.
-- The tank nominally holds 25 kg of salt, of which only about 17 kg can actually be used. The default brine tank capacity is therefore 17 kg; one regeneration uses 1.28 kg. Partial refills are added to the stock; "Regenerations since refill" resets to 0 only when the tank is full.
+- Regenerates at night after its capacity is used, by default between 2 and 3 am. A regeneration usually uses 52–53 litres, so the default threshold of 45 litres detects it reliably.
+- Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`.
+- The tank nominally holds 25 kg of salt. Only about 17 kg of it can actually be used, so the default brine tank capacity is 17 kg. One regeneration uses 1.28 kg. Partial refills are added to the stock. "Regenerations since refill" resets to 0 only when the tank is full.
 
 ### Setup
 
@@ -33,16 +33,16 @@ The integration is shown in German when Home Assistant is set to German, and in 
 | Field | Meaning | Default |
 |---|---|---|
 | Name | Device name | Water softener |
-| Water meter (total reading) | Sensor with the **cumulative reading** in a volume unit: L, mL, m³, gal, ft³, CCF (e.g. the Energy dashboard sensor) | – |
+| Water meter (total reading) | Sensor with the cumulative reading in a volume unit: L, mL, m³, gal, ft³, CCF (e.g. the Energy dashboard sensor) | – |
 | Brine tank capacity | kg of salt the tank holds | 17 kg |
 | Salt used per regeneration | kg of salt per regeneration | 1.28 kg |
 | Current salt stock | Setup only, optional. Empty = tank full | – |
 | Water use threshold | Use within the window above which a regeneration counts | 45 litres |
-| Time window from / to | When regeneration happens, by the softener clock (full hours, end after start, not across midnight) | 2 to 3 am |
+| Time window from / to | Regeneration time by the softener clock (full hours, end after start, not across midnight) | 2 to 3 am |
 | Softener clock | The softener does not change its clock by itself: **stays on standard (winter) time** (window is one hour later in local time during summer), **stays on daylight saving time**, or **adjusted by hand** after the time change | Standard time |
 | Warn at remaining stock of | Remaining regenerations at which the notification appears | 3 |
 
-All values except name and initial stock can be changed later with **Configure**. **Updating from 2.1.0 or older:** the softener clock is now assumed to stay on standard time. If you adjust the clock by hand after each time change, choose "adjusted by hand" once under Configure; otherwise the window is one hour off during daylight saving time. **Starting mid-fill:** after setup, set "Correct last regeneration" and "Correct regenerations since refill" on the device.
+All values except name and initial stock can be changed later with **Configure**. **Updating from 2.1.0 or older:** the softener clock is now assumed to stay on standard time. If you adjust the clock by hand after each time change, choose "adjusted by hand" once under Configure. Otherwise the window is one hour off during daylight saving time. **Starting mid-fill:** after setup, set "Correct last regeneration" and "Correct regenerations since refill" on the device.
 
 ### Entities
 
@@ -53,10 +53,10 @@ All values except name and initial stock can be changed later with **Configure**
 | Salt stock / Salt level | Calculated stock in kg / in percent |
 | Remaining regenerations | How many regenerations the salt still lasts |
 | Last regeneration | Time of the last detected or manually set regeneration (attribute `history`: last 10) |
-| Next regeneration at the latest | 7 days after the last regeneration, start of the time window |
+| Next regeneration at the latest | 7 days after the last regeneration at the start of the time window |
 | Last refill / Water use in time window | Diagnostics |
 | Refill salt / Regeneration overdue | Problem binary sensors |
-| Salt amount refilled | Number input in kg; reset to 0 after confirming |
+| Salt amount refilled | Number input in kg, back to 0 after confirming |
 | Salt refilled / Tank full | Buttons to confirm a refill with the entered amount / set the stock to full |
 | Correct last regeneration / Correct regenerations since refill | Inputs for manual corrections |
 
@@ -72,29 +72,29 @@ All values except name and initial stock can be changed later with **Configure**
 
 With several softeners, also pass the entry (`config_entry`). Requires Home Assistant 2024.12 or newer.
 
-Independent community project, not affiliated with Aqmos or Home Assistant. License: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor/blob/main/LICENSE).
+Independent community project with no affiliation to Aqmos or Home Assistant. License: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor/blob/main/LICENSE).
 
 ## Deutsch
 
 [English](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor#english) | **Deutsch**
 
-Home-Assistant-Integration, die zählt, **wie oft eine Enthärtungsanlage regeneriert hat**, und den **Salzbestand** mitrechnet. Sie meldet sich, wenn Salz nachgefüllt werden muss. Sie ergänzt die Karte [Boiler Room Scheme Card](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card), funktioniert aber auch ohne sie.
+Home-Assistant-Integration für Enthärtungsanlagen. Sie zählt die Regenerationen, rechnet den Salzbestand mit und meldet sich, wenn Salz nachgefüllt werden muss. Sie ergänzt die Karte [Boiler Room Scheme Card](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card) und funktioniert auch ohne sie.
 
-<img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Salz nachfüllen – Geräteansicht, 800 px, helles Theme">
+<img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Salz nachfüllen: Geräteansicht, 800 px, helles Theme">
 
-Die Integration erscheint auf Deutsch, wenn Home Assistant auf Deutsch eingestellt ist, sonst auf Englisch.
+Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsch. Sonst erscheint sie auf Englisch.
 
 ### So funktioniert es
 
-- **Regeneration erkennen:** Die Anlage regeneriert nachts (z. B. 2–3 Uhr) und verbraucht dabei Wasser. Die Integration überwacht den **Wasserzähler** (kumulierter Stand). Wird im Zeitfenster **mehr als der Schwellwert** (Standard 45 Liter) verbraucht, zählt das als **eine** Regeneration. Ausgewertet wird eine Minute nach Fensterende, verspätete Zählerwerte zählen noch mit. Das Fenster gilt nach der **Uhr der Anlage**, die sich nicht selbst auf Sommerzeit umstellt (siehe Einstellung „Uhr der Anlage“). Ein kurzer Ausfall des Zählers oder ein Neustart von Home Assistant im Fenster verliert den Verbrauch dazwischen nicht.
-- **Salzbestand rechnen:** Du gibst ein, wie viel Kilogramm Salz in den Behälter passen und wie viel eine Regeneration verbraucht. Jede erkannte Regeneration verringert den rechnerischen Bestand.
-- **Warnung:** Erreicht der Restbestand die Warnschwelle (Standard **3 Regenerationen**), erscheint eine Meldung. Sie bleibt, **bis du das Nachfüllen mit der Menge in kg bestätigst**: Menge bei „Nachgefüllte Salzmenge“ eingeben und „Salz nachgefüllt“ drücken, oder `water_softener_refill_sensor.refill` mit `kg` aufrufen. Ist der Behälter ganz voll, genügt die Taste „Behälter voll“.
+- **Regeneration erkennen:** Die Anlage regeneriert nachts (z. B. 2–3 Uhr) und verbraucht dabei Wasser. Die Integration überwacht den Wasserzähler (kumulierter Stand). Wird im Zeitfenster mehr als der Schwellwert (Standard 45 Liter) verbraucht, zählt das als eine Regeneration. Ausgewertet wird eine Minute nach Fensterende. So zählen auch verspätet gemeldete Zählerwerte noch mit. Das Fenster richtet sich nach der Uhr der Anlage. Diese stellt sich nicht selbst auf Sommerzeit um (siehe Einstellung „Uhr der Anlage“). Ein kurzer Ausfall des Zählers oder ein Neustart von Home Assistant im Fenster verliert den Verbrauch dazwischen nicht.
+- **Salzbestand rechnen:** Du gibst die Behältergröße in kg und den Salzverbrauch pro Regeneration ein. Jede erkannte Regeneration verringert den rechnerischen Bestand.
+- **Warnung:** Erreicht der Restbestand die Warnschwelle (Standard 3 Regenerationen), erscheint eine Meldung. Sie verschwindet erst, wenn du das Nachfüllen mit der Menge in kg bestätigst. Dazu die Menge bei „Nachgefüllte Salzmenge“ eingeben und „Salz nachgefüllt“ drücken oder `water_softener_refill_sensor.refill` mit `kg` aufrufen. Bei ganz vollem Behälter genügt die Taste „Behälter voll“.
 
 ### Verhalten der Anlage (Aqmos R2D2-32)
 
-- Regeneriert nachts, nachdem ihre Kapazität verbraucht ist, standardmäßig zwischen 2 und 3 Uhr. Eine Regeneration verbraucht meist **52–53 Liter**; der Standard-Schwellwert von 45 Litern erfasst sie sicher.
-- Regeneriert zusätzlich **spätestens 7 Tage nach der letzten Regeneration** (Hygiene), auch ohne Wasserverbrauch. Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. weil der Wasserzähler ausgefallen war), erscheint „Regeneration überfällig“; nachtragen mit `water_softener_refill_sensor.add_regeneration`.
-- Der Behälter fasst nominell 25 kg Salz, davon sind nur ungefähr 17 kg tatsächlich nutzbar. Die Standard-Behältergröße ist deshalb 17 kg; eine Regeneration verbraucht 1,28 kg. Teilmengen werden zum Bestand addiert; „Regenerationen seit Nachfüllen“ springt erst auf 0, wenn der Behälter voll ist.
+- Regeneriert nachts zwischen 2 und 3 Uhr (Standard), wenn ihre Kapazität verbraucht ist. Eine Regeneration verbraucht meist 52–53 Liter. Der Standard-Schwellwert von 45 Litern erfasst sie sicher.
+- Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`.
+- Der Behälter fasst nominell 25 kg Salz. Davon sind nur etwa 17 kg tatsächlich nutzbar, deshalb ist die Standard-Behältergröße 17 kg. Eine Regeneration verbraucht 1,28 kg. Teilmengen werden zum Bestand addiert. „Regenerationen seit Nachfüllen“ springt erst bei vollem Behälter auf 0.
 
 ### Einrichtung
 
@@ -103,16 +103,16 @@ Die Integration erscheint auf Deutsch, wenn Home Assistant auf Deutsch eingestel
 | Feld | Bedeutung | Standard |
 |---|---|---|
 | Name | Name des Geräts | Enthärtungsanlage |
-| Wasserzähler | Sensor mit dem **kumulierten Zählerstand** in einer Volumeneinheit: L, mL, m³, gal, ft³, CCF (z. B. der Sensor aus dem Energie-Dashboard) | – |
+| Wasserzähler | Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit: L, mL, m³, gal, ft³, CCF (z. B. der Sensor aus dem Energie-Dashboard) | – |
 | Behältergröße | Wie viel kg Salz in den Behälter passen | 17 kg |
 | Salzverbrauch pro Regeneration | kg Salz je Regeneration | 1,28 kg |
 | Aktueller Salzbestand | Nur beim Einrichten, optional. Leer = Behälter voll | – |
 | Schwellwert Wasserverbrauch | Verbrauch im Zeitfenster, ab dem eine Regeneration zählt | 45 Liter |
-| Zeitfenster von / bis | Wann die Regeneration stattfindet, nach der Uhr der Anlage (volle Stunden, Ende nach Beginn, nicht über Mitternacht) | 2 bis 3 Uhr |
+| Zeitfenster von / bis | Regenerationszeit nach der Uhr der Anlage (volle Stunden, Ende nach Beginn, nicht über Mitternacht) | 2 bis 3 Uhr |
 | Uhr der Anlage | Die Anlage stellt ihre Uhr nicht selbst um: **bleibt auf Winterzeit** (Fenster im Sommer in Ortszeit eine Stunde später), **bleibt auf Sommerzeit** oder **wird nach der Zeitumstellung von Hand umgestellt** | Winterzeit |
 | Warnung bei Restbestand von | Restbestand in Regenerationen, ab dem die Meldung erscheint | 3 |
 
-Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurieren** ändern. **Update von 2.1.0 oder älter:** Die Anlagenuhr bleibt jetzt standardmäßig auf Winterzeit. Wer die Uhr nach jeder Zeitumstellung von Hand umstellt, wählt einmal unter Konfigurieren „wird von Hand umgestellt“; sonst liegt das Fenster in der Sommerzeit eine Stunde daneben. **Mitten in einer Füllung starten:** nach der Einrichtung am Gerät „Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“ eintragen.
+Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurieren** ändern. **Update von 2.1.0 oder älter:** Die Anlagenuhr bleibt jetzt standardmäßig auf Winterzeit. Wer die Uhr nach jeder Zeitumstellung von Hand umstellt, wählt unter Konfigurieren einmal „wird von Hand umgestellt“. Sonst liegt das Fenster in der Sommerzeit eine Stunde daneben. **Mitten in einer Füllung starten:** nach der Einrichtung am Gerät „Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“ eintragen.
 
 ### Entitäten
 
@@ -123,10 +123,10 @@ Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurie
 | Salzbestand / Salzfüllstand | Rechnerischer Bestand in kg / in Prozent |
 | Restbestand Regenerationen | Für wie viele Regenerationen das Salz noch reicht |
 | Letzte Regeneration | Zeitpunkt der letzten erkannten oder von Hand gesetzten Regeneration (Attribut `history`: letzte 10) |
-| Nächste Regeneration spätestens | 7 Tage nach der letzten Regeneration, Beginn des Zeitfensters |
+| Nächste Regeneration spätestens | 7 Tage nach der letzten Regeneration zu Beginn des Zeitfensters |
 | Letztes Nachfüllen / Verbrauch im Zeitfenster | Diagnose |
 | Salz nachfüllen / Regeneration überfällig | Binärsensoren „Problem“ |
-| Nachgefüllte Salzmenge | Eingabe in kg; wird nach dem Bestätigen auf 0 gesetzt |
+| Nachgefüllte Salzmenge | Eingabe in kg, steht nach dem Bestätigen wieder auf 0 |
 | Salz nachgefüllt / Behälter voll | Tasten: Nachfüllen mit der eingegebenen Menge bestätigen / Bestand auf voll setzen |
 | Letzte Regeneration korrigieren / Regenerationen seit Nachfüllen korrigieren | Eingaben für Korrekturen von Hand |
 
@@ -142,4 +142,4 @@ Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurie
 
 Bei mehreren Anlagen zusätzlich den Eintrag (`config_entry`) angeben. Benötigt Home Assistant 2024.12 oder neuer.
 
-Unabhängiges Community-Projekt, ohne Verbindung zu Aqmos oder Home Assistant. Lizenz: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor/blob/main/LICENSE).
+Unabhängiges Community-Projekt ohne Verbindung zu Aqmos oder Home Assistant. Lizenz: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor/blob/main/LICENSE).
