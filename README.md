@@ -42,7 +42,7 @@ The integration uses German when Home Assistant is set to German and English oth
 | Softener clock | The softener does not change its clock by itself: **stays on standard (winter) time** (window is one hour later in local time during summer), **stays on daylight saving time**, or **adjusted by hand** after the time change | Standard time |
 | Warn at remaining stock of | Remaining regenerations at which the notification appears | 3 |
 
-All values except name and initial stock can be changed later with **Configure**. **Updating from 2.1.0 or older:** the softener clock is now assumed to stay on standard time. If you adjust the clock by hand after each time change, choose "adjusted by hand" once under Configure. Otherwise the window is one hour off during daylight saving time. **Starting mid-fill:** after setup, set "Correct last regeneration" and "Correct regenerations since refill" on the device.
+All values except name and initial stock can be changed later with **Configure**. **Starting mid-fill:** after setup, set "Correct last regeneration" and "Correct regenerations since refill" on the device.
 
 ### Entities
 
@@ -112,7 +112,7 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 | Uhr der Anlage | Die Anlage stellt ihre Uhr nicht selbst um: **bleibt auf Winterzeit** (Fenster im Sommer in Ortszeit eine Stunde später), **bleibt auf Sommerzeit** oder **wird nach der Zeitumstellung von Hand umgestellt** | Winterzeit |
 | Warnung bei Restbestand von | Restbestand in Regenerationen, ab dem die Meldung erscheint | 3 |
 
-Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurieren** ändern. **Update von 2.1.0 oder älter:** Die Anlagenuhr bleibt jetzt standardmäßig auf Winterzeit. Wer die Uhr nach jeder Zeitumstellung von Hand umstellt, wählt unter Konfigurieren einmal „wird von Hand umgestellt“. Sonst liegt das Fenster in der Sommerzeit eine Stunde daneben. **Mitten in einer Füllung starten:** nach der Einrichtung am Gerät „Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“ eintragen.
+Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurieren** ändern. **Mitten in einer Füllung starten:** nach der Einrichtung am Gerät „Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“ eintragen.
 
 ### Entitäten
 
