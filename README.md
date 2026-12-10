@@ -26,6 +26,18 @@ The integration uses German when Home Assistant is set to German and English oth
 - Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`.
 - The tank nominally holds 25 kg of salt. Only about 17 kg of it can actually be used, so the default brine tank capacity is 17 kg. One regeneration uses 1.28 kg. Partial refills are added to the stock. "Regenerations since refill" resets to 0 only when the tank is full.
 
+### Installation
+
+1. Open the integration in the Marketplace and install it:
+
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-water-softener-refill-sensor&category=integration)
+
+   Without the button: go to Settings → Marketplace and search for "Water Softener Refill Sensor". Before Home Assistant 2026.11 the same button opens HACS.
+2. Restart Home Assistant if the Marketplace asks for it under Repairs.
+3. Add the integration and fill in the fields under Setup:
+
+   [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=water_softener_refill_sensor)
+
 ### Setup
 
 *Settings → Devices & services → Add integration → "Water Softener Refill Sensor".*
@@ -95,6 +107,18 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 - Regeneriert nachts zwischen 2 und 3 Uhr (Standard), wenn ihre Kapazität verbraucht ist. Eine Regeneration verbraucht meist 52–53 Liter. Der Standard-Schwellwert von 45 Litern erfasst sie sicher.
 - Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`.
 - Der Behälter fasst nominell 25 kg Salz. Davon sind nur etwa 17 kg tatsächlich nutzbar, deshalb ist die Standard-Behältergröße 17 kg. Eine Regeneration verbraucht 1,28 kg. Teilmengen werden zum Bestand addiert. „Regenerationen seit Nachfüllen“ springt erst bei vollem Behälter auf 0.
+
+### Installation
+
+1. Integration im Marketplace öffnen und installieren:
+
+   [![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-water-softener-refill-sensor&category=integration)
+
+   Ohne Button: Einstellungen → Marketplace, nach „Water Softener Refill Sensor“ suchen. Vor Home Assistant 2026.11 führt derselbe Button zu HACS.
+2. Home Assistant neu starten, wenn der Marketplace unter Reparaturen dazu auffordert.
+3. Integration hinzufügen und die Felder unter Einrichtung ausfüllen:
+
+   [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=water_softener_refill_sensor)
 
 ### Einrichtung
 
