@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 2.3.0
 
 - Fixed: with a water meter that reports more often than every 30 seconds, nothing was saved while Home Assistant was running. After a crash or power failure, refills and regenerations were missing. Changes are now saved within a second, and meter readings are only written during the time window. / Behoben: Meldete der Wasserzähler öfter als alle 30 Sekunden, wurde im laufenden Betrieb nichts gespeichert. Nach Absturz oder Stromausfall fehlten Nachfüllungen und Regenerationen. Änderungen werden jetzt innerhalb einer Sekunde gespeichert, Zählerstände nur noch im Zeitfenster geschrieben.
 - Fixed: correcting a mistyped "Regenerations since refill" gives the right salt stock again. / Behoben: Wer eine vertippte Zahl bei „Regenerationen seit Nachfüllen“ berichtigt, bekommt wieder den richtigen Salzbestand.
