@@ -66,6 +66,7 @@ async def test_low_salt_notice_stays_until_enough_is_refilled(berlin, freezer): 
     assert state(berlin, DUE) == "2026-10-13T00:00:00+00:00"
     assert berlin.states.get(AMOUNT).attributes["max"] == 17.0
     await amount(berlin, 2)  # 15 kg reichen für 3 Regenerationen: weiter Warnung
+    assert float(state(berlin, AMOUNT)) == 2
     await press(berlin, "salz_nachgefullt")
     assert float(state(berlin, STOCK)) == 15.0 and float(state(berlin, AMOUNT)) == 0
     assert key in notifications(berlin) and state(berlin, SINCE) == "1"
@@ -174,6 +175,16 @@ async def test_invalid_reading_only_sets_a_new_baseline(berlin, freezer, invalid
     await meter(berlin, freezer, "2026-10-06 02:03:00+02:00", "1100")  # nur Bezugswert
     await meter(berlin, freezer, "2026-10-06 02:04:00+02:00", "1101")
     assert float(state(berlin, USAGE)) == 1.0
+
+
+@pytest.mark.parametrize("unit", ["Eimer", None])
+async def test_unit_lost_inside_the_window_only_sets_a_new_baseline(berlin, freezer, unit):  # noqa: F811
+    await setup_entry(berlin, freezer, "2026-10-06 01:50:00+02:00")
+    await meter(berlin, freezer, "2026-10-06 02:05:00+02:00", "1010")
+    await meter(berlin, freezer, "2026-10-06 02:10:00+02:00", "2000", unit)
+    await meter(berlin, freezer, "2026-10-06 02:30:00+02:00", "2200")  # nur Bezugswert
+    await meter(berlin, freezer, "2026-10-06 02:40:00+02:00", "2250")
+    assert float(state(berlin, USAGE)) == 60.0
 
 
 async def test_outage_that_began_before_the_window_is_not_counted(berlin, freezer):  # noqa: F811
