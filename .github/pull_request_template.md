@@ -1,3 +1,5 @@
+<!-- External contributors: a short description in English or German is enough. / Beiträge von außen: Eine kurze Beschreibung genügt. -->
+
 ## Abschlussbericht für den Projektinhaber
 
 1. Welche Aufgabe sollte gelöst werden? Welches Issue gehört dazu?
