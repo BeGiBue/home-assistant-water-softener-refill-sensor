@@ -66,5 +66,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install "pytest-homeassistant-custom-component==${{ matrix.phcc }}"
+      # Das Testpaket lädt habluetooth ohne feste Version; neuere passen nicht zu älteren Fassungen von Home Assistant
+      - run: |
+          CONSTRAINTS=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
+          pip install habluetooth -c "$CONSTRAINTS"
       - run: python -c "from homeassistant.const import __version__ as v; assert v == '${{ matrix.ha }}', v"
       - run: python -m pytest -v

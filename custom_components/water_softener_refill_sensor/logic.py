@@ -75,6 +75,12 @@ class State:
     last_regen_at: datetime | None = None
     last_refill_at: datetime | None = None
     history: list[datetime] | None = None
+    # Beginn der Überwachung: Bezug für die 7-Tage-Regel, solange noch nie eine Regeneration erkannt wurde
+    monitoring_since: datetime | None = None
+    # Beim Begrenzen auf 0 bis Behältergröße abgeschnittener Anteil, damit sich Korrekturen zurücknehmen lassen
+    stock_excess_kg: float = 0.0
+    # Stand vor einem Rückgang des Zählers; erreicht er ihn wieder, war der kleinere Wert nur eine Störung
+    value_before_drop_l: float | None = None
 
     def __post_init__(self) -> None:
         if self.history is None:
@@ -139,6 +145,13 @@ class SoftenerModel:
     # ------------------------------------------------------------------ Hilfsfunktionen
     def _clamp(self, kg: float) -> float:
         return max(0.0, min(finite_float(kg), float(self.settings.capacity_kg)))
+
+    def _change_stock(self, delta_kg: float) -> None:
+        """Bestand relativ ändern. Was die Grenzen 0 und voll abschneiden, bleibt für spätere Korrekturen gemerkt."""
+        st = self.state
+        exact = round(st.stock_kg + st.stock_excess_kg + delta_kg, 4)
+        st.stock_kg = self._clamp(exact)
+        st.stock_excess_kg = round(exact - st.stock_kg, 4)
 
     def clock_tz(self, tz: Any, day: date) -> Any:
         """Zeitzone der Anlagenuhr am Tag day: Ortszeit tz (manual) oder fester Versatz (Winter- bzw. Sommerzeit)."""
@@ -228,9 +241,13 @@ class SoftenerModel:
     def regen_overdue(self, now: datetime) -> bool:
         """Wahr, wenn das Zeitfenster am Fälligkeitstag ausgewertet wurde und keine Regeneration erkannt wurde.
 
-        Hinweis auf einen verpassten Zählerwert (Wasserzähler ausgefallen) oder auf eine Störung der Anlage.
+        Hinweis auf einen verpassten Zählerwert (Wasserzähler ausgefallen) oder auf eine Störung der Anlage. Wurde
+        noch nie eine erkannt, zählen die 7 Tage ab Beginn der Überwachung (Hinweis auf falsche Einstellungen).
         """
         due_day = self._due_day(now.tzinfo)
+        if due_day is None and self.state.monitoring_since is not None:
+            since = self.state.monitoring_since.astimezone(now.tzinfo)
+            due_day = self.clock_date(since) + timedelta(days=HYGIENE_DAYS)
         if due_day is None:
             return False
         return _utc(now) >= _utc(self.window_end(due_day, now.tzinfo))
@@ -260,6 +277,11 @@ class SoftenerModel:
         st.last_value_at = now
         if prev is None:
             return events
+        if value_l < prev:
+            st.value_before_drop_l = max(prev, st.value_before_drop_l or 0.0)
+        elif st.value_before_drop_l is not None and value_l >= st.value_before_drop_l:
+            # Zähler hat kurz einen zu kleinen Stand gemeldet: nur den echten Zuwachs seit davor zählen
+            prev, st.value_before_drop_l = st.value_before_drop_l, None
         day = self.window_day(now)
         if baseline_only:
             in_same_window = (
@@ -340,7 +362,8 @@ class SoftenerModel:
         st = self.state
         st.total_regens += 1
         st.regens_since_refill += 1
-        st.stock_kg = self._clamp(round(st.stock_kg - self.settings.per_regen_kg, 4))
+        st.stock_excess_kg = min(0.0, st.stock_excess_kg)  # ein Überschuss über „voll“ zählt nicht als Salz
+        self._change_stock(-self.settings.per_regen_kg)
         # Nachgetragene ältere Regenerationen verschieben die letzte (und damit die 7-Tage-Frist) nicht zurück
         if st.last_regen_at is None or _utc(at) >= _utc(st.last_regen_at):
             st.last_regen_at = at
@@ -363,6 +386,7 @@ class SoftenerModel:
         st = self.state
         before = st.stock_kg
         st.stock_kg = self._clamp(round(before + float(kg), 4))
+        st.stock_excess_kg = 0.0
         if st.stock_kg >= float(self.settings.capacity_kg) - 1e-9:
             st.regens_since_refill = 0
         st.last_refill_at = now
@@ -376,6 +400,7 @@ class SoftenerModel:
         st = self.state
         before = st.stock_kg
         st.stock_kg = self._clamp(self.settings.capacity_kg)
+        st.stock_excess_kg = 0.0
         st.regens_since_refill = 0
         st.last_refill_at = now
         return round(st.stock_kg - before, 4)
@@ -383,6 +408,7 @@ class SoftenerModel:
     def set_stock(self, kg: float) -> None:
         """Bestand setzen. „Regenerationen seit Nachfüllen“ bleibt unverändert: beide Werte sind unabhängig."""
         self.state.stock_kg = self._clamp(kg)
+        self.state.stock_excess_kg = 0.0
 
     def set_last_regeneration(self, at: datetime, now: datetime) -> None:
         """Zeitpunkt der letzten Regeneration von Hand setzen (bestimmt die 7-Tage-Regel). Nicht in der Zukunft."""
@@ -401,7 +427,8 @@ class SoftenerModel:
         """Bekannte Regenerationen seit dem letzten Füllen bis voll setzen.
 
         Der Bestand ändert sich relativ: um (bisherige Anzahl − count) × Salzverbrauch pro Regeneration, begrenzt auf
-        0 bis Behältergröße. Erneutes Bestätigen desselben Werts ändert nichts, Teil-Nachfüllungen bleiben erhalten.
+        0 bis Behältergröße. Eine vertippte Anzahl lässt sich danach berichtigen, ohne dass der Bestand falsch bleibt.
+        Erneutes Bestätigen desselben Werts ändert nichts, Teil-Nachfüllungen bleiben erhalten.
         Bei vollem Behälter und Zähler 0 (frisch eingerichtet) ergibt das Behältergröße − count × Verbrauch.
         Der Gesamtzähler wird bei Bedarf auf mindestens count angehoben.
         """
@@ -411,7 +438,7 @@ class SoftenerModel:
         st = self.state
         delta = st.regens_since_refill - count
         st.regens_since_refill = count
-        st.stock_kg = self._clamp(round(st.stock_kg + delta * self.settings.per_regen_kg, 4))
+        self._change_stock(delta * self.settings.per_regen_kg)
         st.total_regens = max(st.total_regens, count)
 
     # ------------------------------------------------------------------ Speichern / Laden
@@ -431,6 +458,9 @@ class SoftenerModel:
             "last_regen_at": s.last_regen_at.isoformat() if s.last_regen_at else None,
             "last_refill_at": s.last_refill_at.isoformat() if s.last_refill_at else None,
             "history": [h.isoformat() for h in (s.history or [])],
+            "monitoring_since": s.monitoring_since.isoformat() if s.monitoring_since else None,
+            "stock_excess_kg": s.stock_excess_kg,
+            "value_before_drop_l": s.value_before_drop_l,
         }
 
     @classmethod
@@ -450,5 +480,8 @@ class SoftenerModel:
             last_regen_at=_dt(data.get("last_regen_at")),
             last_refill_at=_dt(data.get("last_refill_at")),
             history=[h for h in (_dt(x) for x in (data.get("history") or [])) if h is not None],
+            monitoring_since=_dt(data.get("monitoring_since")),
+            stock_excess_kg=_float(data.get("stock_excess_kg"), 0.0),
+            value_before_drop_l=_float(data.get("value_before_drop_l"), None),
         )
         return cls(settings, state)

@@ -17,7 +17,7 @@
           "warn_remaining": "Warn at remaining stock of (regenerations)"
         },
         "data_description": {
-          "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …), e.g. from the energy dashboard.",
+          "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …), e.g. from the energy dashboard. It should report every few minutes. If it only reports hourly, water used before the time window counts as well.",
           "capacity_kg": "How many kilograms of salt fit into the brine tank?",
           "per_regen_kg": "How many kilograms of salt does one regeneration use?",
           "initial_stock_kg": "Optional. Leave empty if the tank is full right now.",
@@ -52,7 +52,7 @@
           "warn_remaining": "Warn at remaining stock of (regenerations)"
         },
         "data_description": {
-          "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …).",
+          "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …). It should report every few minutes. If it only reports hourly, water used before the time window counts as well.",
           "capacity_kg": "How many kilograms of salt fit into the salt tank? A larger stock is limited to this value.",
           "per_regen_kg": "How many kilograms of salt does one regeneration use?",
           "threshold_l": "A regeneration counts if more than this amount of water is used within the time window.",
@@ -218,6 +218,10 @@
     "low_salt_one": {
       "title": "Refill salt",
       "description": "The calculated salt stock of the water softener “{name}” only lasts for {left} more regeneration ({stock} kg of {capacity} kg).\n\nPlease refill salt and confirm the amount in kg: enter it at “Salt amount refilled” (device “{name}”) and press the button “Salt refilled”, press “Tank full” if the tank is full, or call the service `water_softener_refill_sensor.refill` with `kg`. This notice stays until an amount is confirmed and the stock is above the warning threshold again."
+    },
+    "no_regeneration": {
+      "title": "No regeneration detected",
+      "description": "No regeneration has been detected for the water softener “{name}” since monitoring started, although the first 7 days have passed. The salt stock is therefore not being reduced.\n\nPlease check in the integration settings: water meter, time window, “Softener clock” and threshold. The water meter must report a new reading several times within the time window. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration`. This notice disappears as soon as a regeneration is counted or “Correct last regeneration” is set."
     },
     "regeneration_overdue": {
       "title": "Regeneration overdue",

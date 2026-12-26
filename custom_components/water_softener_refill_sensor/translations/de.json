@@ -17,7 +17,7 @@
           "warn_remaining": "Warnung bei Restbestand von (Regenerationen)"
         },
         "data_description": {
-          "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …), z. B. aus dem Energie-Dashboard.",
+          "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …), z. B. aus dem Energie-Dashboard. Er sollte alle paar Minuten melden. Meldet er nur stündlich, zählt auch Verbrauch vor dem Zeitfenster mit.",
           "capacity_kg": "Wie viel Kilogramm Salz passen in den Salzbehälter?",
           "per_regen_kg": "Wie viel Kilogramm Salz verbraucht eine Regeneration?",
           "initial_stock_kg": "Optional. Leer lassen, wenn der Behälter gerade voll ist.",
@@ -52,7 +52,7 @@
           "warn_remaining": "Warnung bei Restbestand von (Regenerationen)"
         },
         "data_description": {
-          "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …).",
+          "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …). Er sollte alle paar Minuten melden. Meldet er nur stündlich, zählt auch Verbrauch vor dem Zeitfenster mit.",
           "capacity_kg": "Wie viel Kilogramm Salz passen in den Salzbehälter? Ein größerer Bestand wird auf diesen Wert begrenzt.",
           "per_regen_kg": "Wie viel Kilogramm Salz verbraucht eine Regeneration?",
           "threshold_l": "Eine Regeneration zählt, wenn im Zeitfenster mehr als diese Menge Wasser verbraucht wird.",
@@ -218,6 +218,10 @@
     "low_salt_one": {
       "title": "Salz nachfüllen",
       "description": "Der rechnerische Salzvorrat der Enthärtungsanlage „{name}“ reicht nur noch für {left} Regeneration ({stock} kg von {capacity} kg).\n\nBitte Salz nachfüllen und die nachgefüllte Menge in kg bestätigen: Menge bei „Nachgefüllte Salzmenge“ (Gerät „{name}“) eingeben und Taste „Salz nachgefüllt“ drücken, bei vollem Behälter genügt die Taste „Behälter voll“, oder Dienst `water_softener_refill_sensor.refill` mit `kg` aufrufen. Diese Meldung bleibt bestehen, bis eine Menge bestätigt wurde und der Bestand wieder über der Warnschwelle liegt."
+    },
+    "no_regeneration": {
+      "title": "Keine Regeneration erkannt",
+      "description": "Bei der Enthärtungsanlage „{name}“ wurde seit Beginn der Überwachung noch keine Regeneration erkannt, obwohl die ersten 7 Tage vorbei sind. Der Salzbestand wird deshalb nicht heruntergerechnet.\n\nBitte in den Einstellungen der Integration prüfen: Wasserzähler, Zeitfenster, „Uhr der Anlage“ und Schwellwert. Der Wasserzähler muss im Zeitfenster mehrmals einen neuen Stand melden. Eine erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen. Diese Meldung verschwindet, sobald eine Regeneration gezählt oder „Letzte Regeneration korrigieren“ gesetzt wird."
     },
     "regeneration_overdue": {
       "title": "Regeneration überfällig",

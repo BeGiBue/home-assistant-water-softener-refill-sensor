@@ -49,7 +49,8 @@ SERVICE_SET_LAST_REGENERATION = "set_last_regeneration"
 SERVICE_SET_REGENS_SINCE_REFILL = "set_regenerations_since_refill"
 
 STORAGE_VERSION = 1
-SAVE_DELAY = 30  # Sekunden
+SAVE_DELAY = 1  # Sekunden: Eingriffe von Hand und ausgewertete Zeitfenster
+METER_SAVE_DELAY = 60  # Sekunden: Zählerwerte im Zeitfenster
 
 
 def storage_key(entry_id: str) -> str:
