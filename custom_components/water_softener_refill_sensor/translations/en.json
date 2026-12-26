@@ -221,7 +221,7 @@
     },
     "no_regeneration": {
       "title": "No regeneration detected",
-      "description": "No regeneration has been detected for the water softener “{name}” since monitoring started at least 7 days ago. The salt stock is therefore not being reduced.\n\nPlease check in the integration settings: water meter, time window, “Softener clock” and threshold. The water meter must report a new reading several times within the time window. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration`. This notice disappears as soon as a regeneration is counted or “Correct last regeneration” is set."
+      "description": "No regeneration has been detected for the water softener “{name}” since monitoring started, although the first 7 days have passed. The salt stock is therefore not being reduced.\n\nPlease check in the integration settings: water meter, time window, “Softener clock” and threshold. The water meter must report a new reading several times within the time window. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration`. This notice disappears as soon as a regeneration is counted or “Correct last regeneration” is set."
     },
     "regeneration_overdue": {
       "title": "Regeneration overdue",

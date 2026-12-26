@@ -221,7 +221,7 @@
     },
     "no_regeneration": {
       "title": "Keine Regeneration erkannt",
-      "description": "Bei der Enthärtungsanlage „{name}“ wurde seit Beginn der Überwachung vor mindestens 7 Tagen keine Regeneration erkannt. Der Salzbestand wird deshalb nicht heruntergerechnet.\n\nBitte in den Einstellungen der Integration prüfen: Wasserzähler, Zeitfenster, „Uhr der Anlage“ und Schwellwert. Der Wasserzähler muss im Zeitfenster mehrmals einen neuen Stand melden. Eine erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen. Diese Meldung verschwindet, sobald eine Regeneration gezählt oder „Letzte Regeneration korrigieren“ gesetzt wird."
+      "description": "Bei der Enthärtungsanlage „{name}“ wurde seit Beginn der Überwachung noch keine Regeneration erkannt, obwohl die ersten 7 Tage vorbei sind. Der Salzbestand wird deshalb nicht heruntergerechnet.\n\nBitte in den Einstellungen der Integration prüfen: Wasserzähler, Zeitfenster, „Uhr der Anlage“ und Schwellwert. Der Wasserzähler muss im Zeitfenster mehrmals einen neuen Stand melden. Eine erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen. Diese Meldung verschwindet, sobald eine Regeneration gezählt oder „Letzte Regeneration korrigieren“ gesetzt wird."
     },
     "regeneration_overdue": {
       "title": "Regeneration überfällig",
