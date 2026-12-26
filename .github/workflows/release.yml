@@ -63,10 +63,15 @@ jobs:
             echo "Kein Abschnitt „## ${VERSION}“ mit Inhalt in CHANGELOG.md, kein Release." >&2
             exit 1
           fi
-      - uses: softprops/action-gh-release@v3
+      - name: Release anlegen
         if: steps.v.outputs.exists == 'false'
-        with:
-          tag_name: v${{ steps.v.outputs.version }}
-          target_commitish: ${{ env.SHA }}
-          name: v${{ steps.v.outputs.version }}
-          body_path: notes.md
+        env:
+          TAG: v${{ steps.v.outputs.version }}
+        run: |
+          # Ein schon vorhandener Tag muss auf den geprüften Stand zeigen; sonst nähme gh stillschweigend den alten.
+          EXISTING=$(git ls-remote origin "refs/tags/${TAG}" "refs/tags/${TAG}^{}" | tail -n 1 | cut -f 1)
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "$SHA" ]; then
+            echo "Tag ${TAG} zeigt auf ${EXISTING} statt auf ${SHA}, kein Release." >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$TAG" --notes-file notes.md

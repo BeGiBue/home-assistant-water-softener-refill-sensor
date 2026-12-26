@@ -1,6 +1,6 @@
 """Anbindung mit echtem Home Assistant: Formulare, Entitäten, Dienste, Zeitplan, Einheiten, Laden/Entladen.
 
-Die Attrappen in tests/ha_stubs.py prüfen nur den eigenen Ablauf. Fehler wie „400: Bad Request“ (1.1.0) oder falsche
+Weitere Abläufe stehen in test_manager.py, die reine Rechenlogik in tests/test_logic.py. Fehler wie „400: Bad Request“ (1.1.0) oder falsche
 Signaturen fallen nur hier auf.
 """
 from __future__ import annotations
