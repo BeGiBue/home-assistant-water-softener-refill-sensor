@@ -38,7 +38,7 @@ class RefillNeededBinarySensor(EnthaertungEntity, BinarySensorEntity):
 
 
 class RegenerationOverdueBinarySensor(EnthaertungEntity, BinarySensorEntity):
-    """An, wenn seit mehr als 7 Tagen keine Regeneration erkannt wurde (die Anlage regeneriert spätestens nach 7 Tagen)."""
+    """An, wenn am letzten erlaubten Tag (einstellbar, Standard 7 Tage) keine Regeneration erkannt wurde."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 

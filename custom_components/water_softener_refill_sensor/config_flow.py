@@ -24,6 +24,7 @@ from .const import (
     CONF_CAPACITY_KG,
     CONF_CLOCK_MODE,
     CONF_INITIAL_STOCK_KG,
+    CONF_MAX_INTERVAL,
     CONF_PER_REGEN_KG,
     CONF_THRESHOLD_L,
     CONF_WARN_REMAINING,
@@ -32,6 +33,7 @@ from .const import (
     CONF_WINDOW_START,
     DEFAULT_CAPACITY_KG,
     DEFAULT_CLOCK_MODE,
+    DEFAULT_MAX_INTERVAL_DAYS,
     DEFAULT_NAME,
     DEFAULT_PER_REGEN_KG,
     DEFAULT_THRESHOLD_L,
@@ -83,13 +85,16 @@ def _schema(first_setup: bool, defaults: dict[str, Any]) -> vol.Schema:
     fields[vol.Required(CONF_WARN_REMAINING, default=defaults.get(CONF_WARN_REMAINING, DEFAULT_WARN_REMAINING))] = (
         _number(0, 100, 1)
     )
+    fields[vol.Required(CONF_MAX_INTERVAL, default=defaults.get(CONF_MAX_INTERVAL, DEFAULT_MAX_INTERVAL_DAYS))] = (
+        _number(0, 99, 1)
+    )
     return vol.Schema(fields)
 
 
 def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
     """Zahlenfelder des Formulars (Kommazahlen) in passende Typen umwandeln."""
     data = dict(user_input)
-    for key in (CONF_WINDOW_START, CONF_WINDOW_END, CONF_WARN_REMAINING, CONF_THRESHOLD_L):
+    for key in (CONF_WINDOW_START, CONF_WINDOW_END, CONF_WARN_REMAINING, CONF_THRESHOLD_L, CONF_MAX_INTERVAL):
         if key in data:
             data[key] = int(round(finite_float(data[key])))
     for key in (CONF_CAPACITY_KG, CONF_PER_REGEN_KG, CONF_INITIAL_STOCK_KG):

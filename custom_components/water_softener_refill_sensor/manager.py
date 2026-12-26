@@ -21,6 +21,7 @@ from .const import (
     CONF_CAPACITY_KG,
     CONF_CLOCK_MODE,
     CONF_INITIAL_STOCK_KG,
+    CONF_MAX_INTERVAL,
     CONF_PER_REGEN_KG,
     CONF_THRESHOLD_L,
     CONF_WARN_REMAINING,
@@ -29,6 +30,7 @@ from .const import (
     CONF_WINDOW_START,
     DEFAULT_CAPACITY_KG,
     DEFAULT_CLOCK_MODE,
+    DEFAULT_MAX_INTERVAL_DAYS,
     DEFAULT_PER_REGEN_KG,
     DEFAULT_THRESHOLD_L,
     DEFAULT_WARN_REMAINING,
@@ -88,6 +90,7 @@ def settings_from_entry(entry: ConfigEntry) -> Settings:
         start_hour=int(cfg.get(CONF_WINDOW_START, DEFAULT_WINDOW_START)),
         end_hour=int(cfg.get(CONF_WINDOW_END, DEFAULT_WINDOW_END)),
         warn_remaining=int(cfg.get(CONF_WARN_REMAINING, DEFAULT_WARN_REMAINING)),
+        max_interval_days=int(cfg.get(CONF_MAX_INTERVAL, DEFAULT_MAX_INTERVAL_DAYS)),
         clock_mode=clock_mode if clock_mode in CLOCK_MODES else DEFAULT_CLOCK_MODE,
     )
 
@@ -394,12 +397,13 @@ class SoftenerManager:
             persistent_notification.async_dismiss(self.hass, nid)
             return
         if self.model.state.last_regen_at is None:
-            self._notify(nid, "no_regeneration", name=self.entry.title)
+            self._notify(nid, "no_regeneration", name=self.entry.title, days=self.settings.max_interval_days)
             return
         self._notify(
             nid,
             "regeneration_overdue",
             name=self.entry.title,
+            days=self.settings.max_interval_days,
             last=self._format_local(self.model.state.last_regen_at, with_time=True),
             due=self._format_local(self.model.next_regen_due(now.tzinfo), with_time=False),
         )

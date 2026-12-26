@@ -23,7 +23,7 @@ The integration uses German when Home Assistant is set to German and English oth
 ### Softener behaviour (Aqmos R2D2-32)
 
 - Regenerates at night after its capacity is used, by default between 2 and 3 am. A regeneration usually uses 52–53 litres, so the default threshold of 45 litres detects it reliably.
-- Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`. If no regeneration is detected within 7 days after setup, "Regeneration overdue" also turns on and a notice asks you to check the settings.
+- Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. For softeners with a different interval, change "Regeneration at the latest after"; 0 turns the check off. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`. If no regeneration is detected within this interval after setup, "Regeneration overdue" also turns on and a notice asks you to check the settings.
 - The tank nominally holds 25 kg of salt. Only about 17 kg of it can actually be used, so the default brine tank capacity is 17 kg. One regeneration uses 1.28 kg. Partial refills are added to the stock. "Regenerations since refill" resets to 0 only when the tank is full.
 
 ### Installation
@@ -53,6 +53,7 @@ The integration uses German when Home Assistant is set to German and English oth
 | Time window from / to | Regeneration time by the softener clock (full hours, end after start, not across midnight) | 2 to 3 am |
 | Softener clock | The softener does not change its clock by itself: **stays on standard (winter) time** (window is one hour later in local time during summer), **stays on daylight saving time**, or **adjusted by hand** after the time change | Standard time |
 | Warn at remaining stock of | Remaining regenerations at which the notification appears | 3 |
+| Regeneration at the latest after | Maximum number of days between two regenerations (1 to 99). 0 = do not check, no "Regeneration overdue" | 7 |
 
 All values except name and initial stock can be changed later with **Configure**. **Starting mid-fill:** after setup, set "Correct last regeneration" and "Correct regenerations since refill" on the device. Leave "Current salt stock" empty in that case, otherwise the salt is deducted twice.
 
@@ -65,7 +66,7 @@ All values except name and initial stock can be changed later with **Configure**
 | Salt stock / Salt level | Calculated stock in kg / in percent |
 | Remaining regenerations | How many regenerations the salt still lasts |
 | Last regeneration | Time of the last detected or manually set regeneration (attribute `history`: last 10) |
-| Next regeneration at the latest | 7 days after the last regeneration at the start of the time window |
+| Next regeneration at the latest | Set number of days (default 7) after the last regeneration, at the start of the time window; unknown if the check is off |
 | Last refill / Water use in time window | Diagnostics |
 | Refill salt / Regeneration overdue | Problem binary sensors |
 | Salt amount refilled | Number input in kg, back to 0 after confirming |
@@ -105,7 +106,7 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 ### Verhalten der Anlage (Aqmos R2D2-32)
 
 - Regeneriert nachts zwischen 2 und 3 Uhr (Standard), wenn ihre Kapazität verbraucht ist. Eine Regeneration verbraucht meist 52–53 Liter. Der Standard-Schwellwert von 45 Litern erfasst sie sicher.
-- Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`. Wird in den ersten 7 Tagen nach der Einrichtung keine erkannt, geht ebenfalls „Regeneration überfällig“ an, und eine Meldung bittet, die Einstellungen zu prüfen.
+- Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Bei Anlagen mit anderem Abstand änderst du „Regeneration spätestens nach“, 0 schaltet die Prüfung aus. Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`. Wird nach der Einrichtung in dieser Zeit keine erkannt, geht ebenfalls „Regeneration überfällig“ an, und eine Meldung bittet, die Einstellungen zu prüfen.
 - Der Behälter fasst nominell 25 kg Salz. Davon sind nur etwa 17 kg tatsächlich nutzbar, deshalb ist die Standard-Behältergröße 17 kg. Eine Regeneration verbraucht 1,28 kg. Teilmengen werden zum Bestand addiert. „Regenerationen seit Nachfüllen“ springt erst bei vollem Behälter auf 0.
 
 ### Installation
@@ -135,6 +136,7 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 | Zeitfenster von / bis | Regenerationszeit nach der Uhr der Anlage (volle Stunden, Ende nach Beginn, nicht über Mitternacht) | 2 bis 3 Uhr |
 | Uhr der Anlage | Die Anlage stellt ihre Uhr nicht selbst um: **bleibt auf Winterzeit** (Fenster im Sommer in Ortszeit eine Stunde später), **bleibt auf Sommerzeit** oder **wird nach der Zeitumstellung von Hand umgestellt** | Winterzeit |
 | Warnung bei Restbestand von | Restbestand in Regenerationen, ab dem die Meldung erscheint | 3 |
+| Regeneration spätestens nach | Höchstens so viele Tage zwischen zwei Regenerationen (1 bis 99). 0 = nicht prüfen, kein „Regeneration überfällig“ | 7 |
 
 Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurieren** ändern. **Mitten in einer Füllung starten:** nach der Einrichtung am Gerät „Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“ eintragen. „Aktueller Salzbestand“ bleibt dann leer, sonst wird das Salz doppelt abgezogen.
 
@@ -147,7 +149,7 @@ Alle Werte außer Name und Anfangsbestand lassen sich später über **Konfigurie
 | Salzbestand / Salzfüllstand | Rechnerischer Bestand in kg / in Prozent |
 | Restbestand Regenerationen | Für wie viele Regenerationen das Salz noch reicht |
 | Letzte Regeneration | Zeitpunkt der letzten erkannten oder von Hand gesetzten Regeneration (Attribut `history`: letzte 10) |
-| Nächste Regeneration spätestens | 7 Tage nach der letzten Regeneration zu Beginn des Zeitfensters |
+| Nächste Regeneration spätestens | Eingestellte Zahl von Tagen (Standard 7) nach der letzten Regeneration, zu Beginn des Zeitfensters. Unbekannt, wenn die Prüfung aus ist |
 | Letztes Nachfüllen / Verbrauch im Zeitfenster | Diagnose |
 | Salz nachfüllen / Regeneration überfällig | Binärsensoren „Problem“ |
 | Nachgefüllte Salzmenge | Eingabe in kg, steht nach dem Bestätigen wieder auf 0 |

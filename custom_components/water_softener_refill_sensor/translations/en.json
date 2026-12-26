@@ -14,7 +14,8 @@
           "window_start_hour": "Time window from (hour)",
           "window_end_hour": "Time window to (hour)",
           "clock_mode": "Softener clock",
-          "warn_remaining": "Warn at remaining stock of (regenerations)"
+          "warn_remaining": "Warn at remaining stock of (regenerations)",
+          "max_interval_days": "Regeneration at the latest after (days, 0 = do not check)"
         },
         "data_description": {
           "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …), e.g. from the energy dashboard. It should report every few minutes. If it only reports hourly, water used before the time window counts as well.",
@@ -25,7 +26,8 @@
           "window_start_hour": "Start of the time window by the softener clock (default 2 am).",
           "window_end_hour": "End of the time window (default 3 am). Must be after the start.",
           "clock_mode": "The softener does not switch its clock to daylight saving time by itself. The time window follows the softener clock: if it stays on standard time, the window is one hour later in local time during summer.",
-          "warn_remaining": "From this calculated remaining stock on, a notice is shown until the refill is confirmed."
+          "warn_remaining": "From this calculated remaining stock on, a notice is shown until the refill is confirmed.",
+          "max_interval_days": "The softener must regenerate again at the latest this many days after the last regeneration (hygiene regeneration, see the softener manual). If it does not, “Regeneration overdue” appears. With 0 the check is off, and a fault of the softener is not noticed either."
         }
       }
     },
@@ -49,7 +51,8 @@
           "window_start_hour": "Time window from (hour)",
           "window_end_hour": "Time window to (hour)",
           "clock_mode": "Softener clock",
-          "warn_remaining": "Warn at remaining stock of (regenerations)"
+          "warn_remaining": "Warn at remaining stock of (regenerations)",
+          "max_interval_days": "Regeneration at the latest after (days, 0 = do not check)"
         },
         "data_description": {
           "water_entity": "Sensor with the cumulative meter reading in a volume unit (L, m³, gal, ft³ …). It should report every few minutes. If it only reports hourly, water used before the time window counts as well.",
@@ -59,7 +62,8 @@
           "window_start_hour": "Start of the time window by the softener clock (default 2 am).",
           "window_end_hour": "End of the time window (default 3 o'clock). Must be after the start; evaluated one minute later.",
           "clock_mode": "The softener does not switch its clock to daylight saving time by itself. The time window follows the softener clock: if it stays on standard time, the window is one hour later in local time during summer.",
-          "warn_remaining": "From this calculated remaining stock on, a notification appears until the refill is confirmed."
+          "warn_remaining": "From this calculated remaining stock on, a notification appears until the refill is confirmed.",
+          "max_interval_days": "The softener must regenerate again at the latest this many days after the last regeneration (hygiene regeneration, see the softener manual). If it does not, “Regeneration overdue” appears. With 0 the check is off, and a fault of the softener is not noticed either."
         }
       }
     },
@@ -221,11 +225,11 @@
     },
     "no_regeneration": {
       "title": "No regeneration detected",
-      "description": "No regeneration has been detected for the water softener “{name}” since monitoring started, although the first 7 days have passed. The salt stock is therefore not being reduced.\n\nPlease check in the integration settings: water meter, time window, “Softener clock” and threshold. The water meter must report a new reading several times within the time window. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration`. This notice disappears as soon as a regeneration is counted or “Correct last regeneration” is set."
+      "description": "No regeneration has been detected for the water softener “{name}” since monitoring started, although the configured maximum interval has passed (days: {days}). The salt stock is therefore not being reduced.\n\nPlease check in the integration settings: water meter, time window, “Softener clock” and threshold. The water meter must report a new reading several times within the time window. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration`. This notice disappears as soon as a regeneration is counted or “Correct last regeneration” is set."
     },
     "regeneration_overdue": {
       "title": "Regeneration overdue",
-      "description": "No regeneration was detected for the water softener “{name}” on the due day ({due}) (last detected regeneration: {last}). The softener regenerates at the latest 7 days after the last regeneration.\n\nPossible causes: the water meter was unavailable during the time window, the setting “Softener clock” does not match the softener, or the softener is faulty. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration` (optionally with the time `datetime`). This notice disappears as soon as a regeneration is counted again."
+      "description": "No regeneration was detected for the water softener “{name}” on the due day ({due}) (last detected regeneration: {last}). Configured maximum interval in days: {days}. If it does not match your softener, change it under Configure.\n\nPossible causes: the water meter was unavailable during the time window, the setting “Softener clock” does not match the softener, or the softener is faulty. A regeneration that did take place can be added with the service `water_softener_refill_sensor.add_regeneration` (optionally with the time `datetime`). This notice disappears as soon as a regeneration is counted again."
     }
   },
   "exceptions": {
