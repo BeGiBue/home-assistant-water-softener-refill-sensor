@@ -34,8 +34,8 @@ from typing import Any
 
 # Das Fenster wird erst eine Minute nach seinem Ende ausgewertet, damit späte Zählerwerte noch erfasst werden.
 EVAL_DELAY = timedelta(minutes=1)
-# Die Anlage regeneriert spätestens 7 Tage nach der letzten Regeneration (Hygiene), auch ohne Wasserverbrauch.
-HYGIENE_DAYS = 7
+# Viele Anlagen regenerieren auch ohne Wasserverbrauch (Hygiene): spätestens so viele Tage nach der letzten Regeneration
+DEFAULT_MAX_INTERVAL_DAYS = 7
 HISTORY_LENGTH = 10
 
 # Uhr der Anlage (sie stellt sich nicht selbst um)
@@ -55,6 +55,7 @@ class Settings:
     start_hour: int = 2
     end_hour: int = 3
     warn_remaining: int = 3
+    max_interval_days: int = DEFAULT_MAX_INTERVAL_DAYS  # 0 = nicht prüfen
     clock_mode: str = CLOCK_STANDARD
 
 
@@ -75,7 +76,7 @@ class State:
     last_regen_at: datetime | None = None
     last_refill_at: datetime | None = None
     history: list[datetime] | None = None
-    # Beginn der Überwachung: Bezug für die 7-Tage-Regel, solange noch nie eine Regeneration erkannt wurde
+    # Beginn der Überwachung: Bezug für den Höchstabstand, solange noch nie eine Regeneration erkannt wurde
     monitoring_since: datetime | None = None
     # Beim Begrenzen auf 0 bis Behältergröße abgeschnittener Anteil, damit sich Korrekturen zurücknehmen lassen
     stock_excess_kg: float = 0.0
@@ -226,15 +227,15 @@ class SoftenerModel:
     def needs_refill(self) -> bool:
         return self.remaining_regens <= self.settings.warn_remaining
 
-    # ------------------------------------------------------------------ 7-Tage-Regel (Hygieneregeneration)
+    # ------------------------------------------------------------------ Höchstabstand (Hygieneregeneration)
     def _due_day(self, tz: Any) -> date | None:
         last = self.state.last_regen_at
-        if last is None:
+        if last is None or self.settings.max_interval_days <= 0:
             return None
-        return self.clock_date(last.astimezone(tz)) + timedelta(days=HYGIENE_DAYS)
+        return self.clock_date(last.astimezone(tz)) + timedelta(days=self.settings.max_interval_days)
 
     def next_regen_due(self, tz: Any) -> datetime | None:
-        """Spätestens fälliger Zeitpunkt der nächsten Regeneration: Beginn des Zeitfensters 7 Tage nach der letzten."""
+        """Spätestens fälliger Zeitpunkt der nächsten Regeneration: Beginn des Zeitfensters am letzten erlaubten Tag."""
         due_day = self._due_day(tz)
         return None if due_day is None else self.window_start(due_day, tz)
 
@@ -242,12 +243,14 @@ class SoftenerModel:
         """Wahr, wenn das Zeitfenster am Fälligkeitstag ausgewertet wurde und keine Regeneration erkannt wurde.
 
         Hinweis auf einen verpassten Zählerwert (Wasserzähler ausgefallen) oder auf eine Störung der Anlage. Wurde
-        noch nie eine erkannt, zählen die 7 Tage ab Beginn der Überwachung (Hinweis auf falsche Einstellungen).
+        noch nie eine erkannt, zählt der Abstand ab Beginn der Überwachung (Hinweis auf falsche Einstellungen).
         """
+        if self.settings.max_interval_days <= 0:
+            return False
         due_day = self._due_day(now.tzinfo)
         if due_day is None and self.state.monitoring_since is not None:
             since = self.state.monitoring_since.astimezone(now.tzinfo)
-            due_day = self.clock_date(since) + timedelta(days=HYGIENE_DAYS)
+            due_day = self.clock_date(since) + timedelta(days=self.settings.max_interval_days)
         if due_day is None:
             return False
         return _utc(now) >= _utc(self.window_end(due_day, now.tzinfo))
@@ -364,7 +367,7 @@ class SoftenerModel:
         st.regens_since_refill += 1
         st.stock_excess_kg = min(0.0, st.stock_excess_kg)  # ein Überschuss über „voll“ zählt nicht als Salz
         self._change_stock(-self.settings.per_regen_kg)
-        # Nachgetragene ältere Regenerationen verschieben die letzte (und damit die 7-Tage-Frist) nicht zurück
+        # Nachgetragene ältere Regenerationen verschieben die letzte (und damit die Frist) nicht zurück
         if st.last_regen_at is None or _utc(at) >= _utc(st.last_regen_at):
             st.last_regen_at = at
         st.history = sorted([at] + (st.history or []), key=_utc, reverse=True)[:HISTORY_LENGTH]
@@ -411,7 +414,7 @@ class SoftenerModel:
         self.state.stock_excess_kg = 0.0
 
     def set_last_regeneration(self, at: datetime, now: datetime) -> None:
-        """Zeitpunkt der letzten Regeneration von Hand setzen (bestimmt die 7-Tage-Regel). Nicht in der Zukunft."""
+        """Zeitpunkt der letzten Regeneration von Hand setzen (bestimmt, wann die nächste fällig ist). Nicht in der Zukunft."""
         if at > now:
             raise ValueError("Die letzte Regeneration darf nicht in der Zukunft liegen.")
         st = self.state

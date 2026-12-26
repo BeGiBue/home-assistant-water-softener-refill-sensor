@@ -14,7 +14,8 @@
           "window_start_hour": "Zeitfenster von (Uhr)",
           "window_end_hour": "Zeitfenster bis (Uhr)",
           "clock_mode": "Uhr der Anlage",
-          "warn_remaining": "Warnung bei Restbestand von (Regenerationen)"
+          "warn_remaining": "Warnung bei Restbestand von (Regenerationen)",
+          "max_interval_days": "Regeneration spätestens nach (Tagen, 0 = nicht prüfen)"
         },
         "data_description": {
           "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …), z. B. aus dem Energie-Dashboard. Er sollte alle paar Minuten melden. Meldet er nur stündlich, zählt auch Verbrauch vor dem Zeitfenster mit.",
@@ -25,7 +26,8 @@
           "window_start_hour": "Beginn des Zeitfensters nach der Uhr der Anlage (Standard 2 Uhr).",
           "window_end_hour": "Ende des Zeitfensters (Standard 3 Uhr). Muss nach dem Beginn liegen.",
           "clock_mode": "Die Anlage stellt ihre Uhr nicht selbst auf Sommer- oder Winterzeit um. Das Zeitfenster gilt nach der Uhr der Anlage: Bleibt sie auf Winterzeit, liegt es im Sommer in Ortszeit eine Stunde später.",
-          "warn_remaining": "Ab diesem rechnerischen Restbestand erscheint eine Meldung, bis das Nachfüllen bestätigt wird."
+          "warn_remaining": "Ab diesem rechnerischen Restbestand erscheint eine Meldung, bis das Nachfüllen bestätigt wird.",
+          "max_interval_days": "Spätestens so viele Tage nach der letzten Regeneration muss die Anlage wieder regenerieren (Hygieneregeneration, siehe Anleitung der Anlage). Bleibt sie aus, erscheint „Regeneration überfällig“. Mit 0 ist die Prüfung aus, dann fällt auch eine Störung der Anlage nicht auf."
         }
       }
     },
@@ -49,7 +51,8 @@
           "window_start_hour": "Zeitfenster von (Uhr)",
           "window_end_hour": "Zeitfenster bis (Uhr)",
           "clock_mode": "Uhr der Anlage",
-          "warn_remaining": "Warnung bei Restbestand von (Regenerationen)"
+          "warn_remaining": "Warnung bei Restbestand von (Regenerationen)",
+          "max_interval_days": "Regeneration spätestens nach (Tagen, 0 = nicht prüfen)"
         },
         "data_description": {
           "water_entity": "Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit (L, m³, gal, ft³ …). Er sollte alle paar Minuten melden. Meldet er nur stündlich, zählt auch Verbrauch vor dem Zeitfenster mit.",
@@ -59,7 +62,8 @@
           "window_start_hour": "Beginn des Zeitfensters nach der Uhr der Anlage (Standard 2 Uhr).",
           "window_end_hour": "Ende des Zeitfensters (Standard 3 Uhr). Muss nach dem Beginn liegen; ausgewertet wird eine Minute danach.",
           "clock_mode": "Die Anlage stellt ihre Uhr nicht selbst auf Sommer- oder Winterzeit um. Das Zeitfenster gilt nach der Uhr der Anlage: Bleibt sie auf Winterzeit, liegt es im Sommer in Ortszeit eine Stunde später.",
-          "warn_remaining": "Ab diesem rechnerischen Restbestand erscheint eine Meldung, bis das Nachfüllen bestätigt wird."
+          "warn_remaining": "Ab diesem rechnerischen Restbestand erscheint eine Meldung, bis das Nachfüllen bestätigt wird.",
+          "max_interval_days": "Spätestens so viele Tage nach der letzten Regeneration muss die Anlage wieder regenerieren (Hygieneregeneration, siehe Anleitung der Anlage). Bleibt sie aus, erscheint „Regeneration überfällig“. Mit 0 ist die Prüfung aus, dann fällt auch eine Störung der Anlage nicht auf."
         }
       }
     },
@@ -221,11 +225,11 @@
     },
     "no_regeneration": {
       "title": "Keine Regeneration erkannt",
-      "description": "Bei der Enthärtungsanlage „{name}“ wurde seit Beginn der Überwachung noch keine Regeneration erkannt, obwohl die ersten 7 Tage vorbei sind. Der Salzbestand wird deshalb nicht heruntergerechnet.\n\nBitte in den Einstellungen der Integration prüfen: Wasserzähler, Zeitfenster, „Uhr der Anlage“ und Schwellwert. Der Wasserzähler muss im Zeitfenster mehrmals einen neuen Stand melden. Eine erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen. Diese Meldung verschwindet, sobald eine Regeneration gezählt oder „Letzte Regeneration korrigieren“ gesetzt wird."
+      "description": "Bei der Enthärtungsanlage „{name}“ wurde seit Beginn der Überwachung noch keine Regeneration erkannt, obwohl der eingestellte Höchstabstand vorbei ist (Tage: {days}). Der Salzbestand wird deshalb nicht heruntergerechnet.\n\nBitte in den Einstellungen der Integration prüfen: Wasserzähler, Zeitfenster, „Uhr der Anlage“, Schwellwert und „Regeneration spätestens nach“. Der Wasserzähler muss im Zeitfenster mehrmals einen neuen Stand melden. Eine erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen. Diese Meldung verschwindet, sobald eine Regeneration gezählt oder „Letzte Regeneration korrigieren“ gesetzt wird."
     },
     "regeneration_overdue": {
       "title": "Regeneration überfällig",
-      "description": "Bei der Enthärtungsanlage „{name}“ wurde am Fälligkeitstag ({due}) keine Regeneration erkannt (letzte erkannte Regeneration: {last}). Die Anlage regeneriert spätestens 7 Tage nach der letzten Regeneration.\n\nMögliche Ursachen: Der Wasserzähler war im Zeitfenster nicht verfügbar, die Einstellung „Uhr der Anlage“ passt nicht zur Anlage, oder die Anlage ist gestört. Eine tatsächlich erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen (optional mit Zeitpunkt `datetime`). Diese Meldung verschwindet, sobald wieder eine Regeneration gezählt wird."
+      "description": "Bei der Enthärtungsanlage „{name}“ wurde am Fälligkeitstag ({due}) keine Regeneration erkannt (letzte erkannte Regeneration: {last}). Eingestellter Höchstabstand in Tagen: {days}. Passt er nicht zur Anlage, ändere unter Konfigurieren „Regeneration spätestens nach“.\n\nMögliche Ursachen: Der Wasserzähler war im Zeitfenster nicht verfügbar, die Einstellung „Uhr der Anlage“ passt nicht zur Anlage, oder die Anlage ist gestört. Eine tatsächlich erfolgte Regeneration lässt sich mit dem Dienst `water_softener_refill_sensor.add_regeneration` nachtragen (optional mit Zeitpunkt `datetime`). Diese Meldung verschwindet, sobald wieder eine Regeneration gezählt wird."
     }
   },
   "exceptions": {

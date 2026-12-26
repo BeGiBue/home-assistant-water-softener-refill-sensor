@@ -466,3 +466,35 @@ async def test_store_without_monitoring_start_begins_now(berlin, freezer, hass_s
     await berlin.async_block_till_done()
     assert f"{DOMAIN}_{entry.entry_id}_overdue" not in notifications(berlin)
     assert berlin.data[DOMAIN][entry.entry_id].model.state.stock_kg == 25.0
+
+
+async def test_interval_option(berlin, freezer):
+    """Bestehende Einrichtung ohne die Option: 7 Tage. Danach 14 Tage, dann Prüfung aus."""
+    due, overdue = "sensor.enthartungsanlage_nachste_regeneration_spatestens", "binary_sensor.enthartungsanlage_regeneration_uberfallig"
+    entry = await setup_entry(berlin, freezer, "2026-06-01 10:00:00+02:00")
+    key = f"{DOMAIN}_{entry.entry_id}_overdue"
+    await berlin.services.async_call(DOMAIN, "set_last_regeneration", {"datetime": "2026-06-01 02:30:00"}, blocking=True)
+    assert berlin.states.get(due).state == "2026-06-08T00:00:00+00:00"
+    freezer.move_to("2026-06-09 10:00:00+02:00")
+
+    async def configure(days):
+        form = await berlin.config_entries.options.async_init(entry.entry_id)
+        default = next(k.default() for k in form["data_schema"].schema if k == "max_interval_days")
+        values = {k: v for k, v in DATA.items() if k != "name"} | {"max_interval_days": days}
+        done = await berlin.config_entries.options.async_configure(form["flow_id"], values)
+        assert done["type"] is FlowResultType.CREATE_ENTRY
+        await berlin.async_block_till_done()
+        return default
+
+    assert await configure(7.0) == 7
+    assert berlin.states.get(overdue).state == "on"
+    assert "Höchstabstand in Tagen: 7" in notifications(berlin)[key]["message"]
+    assert await configure(14.0) == 7
+    assert berlin.states.get(due).state == "2026-06-15T00:00:00+00:00"
+    assert berlin.states.get(overdue).state == "off" and key not in notifications(berlin)
+    assert await configure(0.0) == 14
+    freezer.move_to("2026-08-01 10:00:00+02:00")
+    async_fire_time_changed(berlin)
+    await berlin.async_block_till_done()
+    assert berlin.states.get(due).state == "unknown"
+    assert berlin.states.get(overdue).state == "off" and key not in notifications(berlin)

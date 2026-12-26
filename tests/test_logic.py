@@ -333,6 +333,21 @@ class HygieneRule(unittest.TestCase):
         self.assertIsNone(m.next_regen_due(TZ))
         self.assertFalse(m.regen_overdue(at(20, 12)))
 
+    def test_configured_interval(self):
+        m = model(max_interval_days=14)
+        m.add_manual_regeneration(at(6, 2, 30))
+        self.assertEqual(m.next_regen_due(TZ), at(20, 2))
+        self.assertFalse(m.regen_overdue(at(20, 2, 59)))
+        self.assertTrue(m.regen_overdue(at(20, 3, 1)))
+
+    def test_interval_zero_turns_the_check_off(self):
+        m = model(max_interval_days=0)
+        m.state.monitoring_since = at(1, 10)
+        self.assertFalse(m.regen_overdue(at(30, 12)))
+        m.add_manual_regeneration(at(6, 2, 30))
+        self.assertIsNone(m.next_regen_due(TZ))
+        self.assertFalse(m.regen_overdue(at(30, 12)))
+
     def test_next_due_is_window_start_seven_days_later(self):
         m = model(capacity_kg=100)
         m.add_manual_regeneration(at(6, 2, 40))

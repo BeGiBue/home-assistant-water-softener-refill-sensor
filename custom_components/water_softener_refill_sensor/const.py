@@ -1,7 +1,7 @@
 """Konstanten der Integration Enthärtungsanlage."""
 from homeassistant.const import Platform
 
-from .logic import CLOCK_STANDARD
+from .logic import CLOCK_STANDARD, DEFAULT_MAX_INTERVAL_DAYS
 
 DOMAIN = "water_softener_refill_sensor"
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.DATETIME]
@@ -15,6 +15,7 @@ CONF_WINDOW_START = "window_start_hour"
 CONF_WINDOW_END = "window_end_hour"
 CONF_WARN_REMAINING = "warn_remaining"
 CONF_CLOCK_MODE = "clock_mode"
+CONF_MAX_INTERVAL = "max_interval_days"
 
 DEFAULT_NAME = "Water softener"
 DEFAULT_NAME_DE = "Enthärtungsanlage"

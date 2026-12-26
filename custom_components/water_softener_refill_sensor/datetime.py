@@ -1,4 +1,4 @@
-"""Eingabe: Zeitpunkt der letzten Regeneration korrigieren (bestimmt die 7-Tage-Regel)."""
+"""Eingabe: Zeitpunkt der letzten Regeneration korrigieren (bestimmt, wann die nächste fällig ist)."""
 from __future__ import annotations
 
 from datetime import datetime
