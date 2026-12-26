@@ -3,6 +3,7 @@
 Spielt eine Nacht durch: Zählerstände -> Regeneration erkannt -> Salzbestand -> Meldung -> Bestätigung.
 """
 import asyncio
+import itertools
 import os
 import sys
 import types
@@ -59,6 +60,8 @@ class FakeHass:
     def __init__(self):
         self.data = {}
         self.config = types.SimpleNamespace(language="de")
+        # Uhr der Ereignisschleife: läuft mit jeder Abfrage weiter, damit jedes Speichern sofort erfolgt
+        self.loop = types.SimpleNamespace(time=itertools.count(100, 100).__next__)
         self.states = FakeStates()
         self.state_cbs = []
         self.timers = []  # (Zeitpunkt UTC, Aktion) aus async_track_point_in_utc_time

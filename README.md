@@ -23,7 +23,7 @@ The integration uses German when Home Assistant is set to German and English oth
 ### Softener behaviour (Aqmos R2D2-32)
 
 - Regenerates at night after its capacity is used, by default between 2 and 3 am. A regeneration usually uses 52–53 litres, so the default threshold of 45 litres detects it reliably.
-- Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`.
+- Also regenerates at the latest 7 days after the last regeneration (hygiene), even without water use. The integration shows "Next regeneration at the latest". If no regeneration is detected on that day (e.g. the water meter failed), "Regeneration overdue" appears. Add the missing regeneration with `water_softener_refill_sensor.add_regeneration`. If no regeneration is detected within 7 days after setup, a notice asks you to check the settings.
 - The tank nominally holds 25 kg of salt. Only about 17 kg of it can actually be used, so the default brine tank capacity is 17 kg. One regeneration uses 1.28 kg. Partial refills are added to the stock. "Regenerations since refill" resets to 0 only when the tank is full.
 
 ### Installation
@@ -45,7 +45,7 @@ The integration uses German when Home Assistant is set to German and English oth
 | Field | Meaning | Default |
 |---|---|---|
 | Name | Device name | Water softener |
-| Water meter (total reading) | Sensor with the cumulative reading in a volume unit: L, mL, m³, gal, ft³, CCF (e.g. the Energy dashboard sensor) | – |
+| Water meter (total reading) | Sensor with the cumulative reading in a volume unit: L, mL, m³, gal, ft³, CCF (e.g. the Energy dashboard sensor). It should report every few minutes: with hourly readings, water used before the window counts as well | – |
 | Brine tank capacity | kg of salt the tank holds | 17 kg |
 | Salt used per regeneration | kg of salt per regeneration | 1.28 kg |
 | Current salt stock | Setup only, optional. Empty = tank full | – |
@@ -105,7 +105,7 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 ### Verhalten der Anlage (Aqmos R2D2-32)
 
 - Regeneriert nachts zwischen 2 und 3 Uhr (Standard), wenn ihre Kapazität verbraucht ist. Eine Regeneration verbraucht meist 52–53 Liter. Der Standard-Schwellwert von 45 Litern erfasst sie sicher.
-- Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`.
+- Regeneriert außerdem auch ohne Wasserverbrauch spätestens 7 Tage nach der letzten Regeneration (Hygiene). Die Integration zeigt „Nächste Regeneration spätestens“. Wird an diesem Tag keine Regeneration erkannt (z. B. bei ausgefallenem Wasserzähler), erscheint „Regeneration überfällig“. Nachtragen lässt sie sich mit `water_softener_refill_sensor.add_regeneration`. Wird in den ersten 7 Tagen nach der Einrichtung keine erkannt, bittet eine Meldung, die Einstellungen zu prüfen.
 - Der Behälter fasst nominell 25 kg Salz. Davon sind nur etwa 17 kg tatsächlich nutzbar, deshalb ist die Standard-Behältergröße 17 kg. Eine Regeneration verbraucht 1,28 kg. Teilmengen werden zum Bestand addiert. „Regenerationen seit Nachfüllen“ springt erst bei vollem Behälter auf 0.
 
 ### Installation
@@ -127,7 +127,7 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsc
 | Feld | Bedeutung | Standard |
 |---|---|---|
 | Name | Name des Geräts | Enthärtungsanlage |
-| Wasserzähler | Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit: L, mL, m³, gal, ft³, CCF (z. B. der Sensor aus dem Energie-Dashboard) | – |
+| Wasserzähler | Sensor mit dem kumulierten Zählerstand in einer Volumeneinheit: L, mL, m³, gal, ft³, CCF (z. B. der Sensor aus dem Energie-Dashboard). Er sollte alle paar Minuten melden: Bei stündlichen Werten zählt auch Verbrauch vor dem Zeitfenster mit | – |
 | Behältergröße | Wie viel kg Salz in den Behälter passen | 17 kg |
 | Salzverbrauch pro Regeneration | kg Salz je Regeneration | 1,28 kg |
 | Aktueller Salzbestand | Nur beim Einrichten, optional. Leer = Behälter voll | – |

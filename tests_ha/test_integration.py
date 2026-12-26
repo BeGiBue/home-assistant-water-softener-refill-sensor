@@ -408,3 +408,61 @@ async def test_failed_setup_leaves_no_second_manager(hass: HomeAssistant, berlin
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert list(hass.data[DOMAIN]) == [entry.entry_id]
+
+
+async def test_saving_is_not_postponed_by_frequent_meter_updates(berlin, freezer, monkeypatch):
+    """Store verschiebt ein vorgemerktes Speichern bei jedem Aufruf: Ein Zähler alle 15 s verhinderte es ganz."""
+    entry = await setup_entry(berlin, freezer, "2026-06-10 10:00:00+02:00")
+    manager = berlin.data[DOMAIN][entry.entry_id]
+    clock = [1_000_000.0]
+    calls: list[tuple[float, float]] = []
+    monkeypatch.setattr(berlin.loop, "time", lambda: clock[0])
+    monkeypatch.setattr(manager._store, "async_delay_save", lambda func, delay=0: calls.append((clock[0], delay)))
+
+    async def meter(count):
+        for _ in range(count):
+            clock[0] += 15
+            freezer.tick(15)
+            value = {"unit_of_measurement": "L", "timestamp": str(clock[0])}
+            berlin.states.async_set(W, "1000", value)
+            await berlin.async_block_till_done()
+
+    await meter(20)
+    assert calls == []  # außerhalb des Zeitfensters nichts schreiben
+    await manager.async_refill(5)
+    await manager.async_refill(5)
+    assert [delay for _, delay in calls] == [1]
+    calls.clear()
+    freezer.move_to("2026-06-11 02:10:00+02:00")
+    clock[0] += 57_600
+    await meter(12)
+    assert [delay for _, delay in calls] == [60, 60, 60]
+    await manager.async_refill(5)  # Eingriffe warten nicht auf den späteren Termin
+    assert calls[-1][1] == 1
+
+
+async def test_notice_when_no_regeneration_was_ever_detected(berlin, freezer):
+    entry = await setup_entry(berlin, freezer, "2026-06-10 10:00:00+02:00")
+    key = f"{DOMAIN}_{entry.entry_id}_overdue"
+    for day in range(11, 18):
+        freezer.move_to(f"2026-06-{day} 03:01:30+02:00")
+        async_fire_time_changed(berlin)
+        await berlin.async_block_till_done()
+        assert (key in notifications(berlin)) is (day == 17)
+    assert "seit Beginn der Überwachung" in notifications(berlin)[key]["message"]
+    await berlin.services.async_call(DOMAIN, "add_regeneration", {}, blocking=True)
+    assert key not in notifications(berlin)
+
+
+async def test_store_without_monitoring_start_begins_now(berlin, freezer, hass_storage):
+    """Vorhandene Einrichtungen ohne erkannte Regeneration melden sich nicht sofort nach dem Update."""
+    entry = await setup_entry(berlin, freezer, "2026-06-10 10:00:00+02:00")
+    assert await berlin.config_entries.async_unload(entry.entry_id)
+    data = hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]
+    for new in ("monitoring_since", "stock_excess_kg", "value_before_drop_l"):
+        del data[new]
+    freezer.move_to("2026-08-10 10:00:00+02:00")
+    assert await berlin.config_entries.async_setup(entry.entry_id)
+    await berlin.async_block_till_done()
+    assert f"{DOMAIN}_{entry.entry_id}_overdue" not in notifications(berlin)
+    assert berlin.data[DOMAIN][entry.entry_id].model.state.stock_kg == 25.0

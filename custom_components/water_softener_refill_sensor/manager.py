@@ -35,6 +35,7 @@ from .const import (
     DEFAULT_WINDOW_END,
     DEFAULT_WINDOW_START,
     DOMAIN,
+    METER_SAVE_DELAY,
     SAVE_DELAY,
     STORAGE_VERSION,
     is_german,
@@ -121,6 +122,7 @@ class SoftenerManager:
         self._last_unit: str | None = None  # Einheit des letzten gezählten Werts
         self._unit_problem: str | None = None  # unbekannte Einheit, für die eine Meldung besteht
         self._issue_texts: dict[str, str] = {}
+        self._save_due = 0.0  # Zeitpunkt des vorgemerkten Speicherns (Uhr der Ereignisschleife)
         self.refill_input_kg: float = 0.0  # Eingabe der Nachfüllmenge für die Taste (nicht gespeichert)
 
     # ------------------------------------------------------------------ Start / Stopp
@@ -130,6 +132,8 @@ class SoftenerManager:
             self.model = SoftenerModel.from_dict(self.settings, stored)
         self._issue_texts = await async_get_translations(self.hass, self.hass.config.language, "issues", {DOMAIN})
         now = dt_util.now()
+        if self.model.state.monitoring_since is None:
+            self.model.state.monitoring_since = now
 
         # Ein während der Abwesenheit beendetes Zeitfenster nachträglich auswerten
         events = self.model.evaluate_pending(now)
@@ -172,24 +176,25 @@ class SoftenerManager:
             self._unsub_timer = None
 
     # ------------------------------------------------------------------ Wasserzähler
-    def _process_state(self, state: State, now: datetime) -> None:
+    def _process_state(self, state: State, now: datetime) -> bool:
+        """Zählerwert verarbeiten. Wahr, wenn dabei ein Zeitfenster ausgewertet wurde."""
         if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             self._need_baseline = True
-            return
+            return False
         try:
             value = finite_float(state.state)
             if value < 0:
                 raise ValueError("Negative meter reading")
         except (TypeError, ValueError, OverflowError):
             self._need_baseline, self._bridge_gap = True, False
-            return
+            return False
         raw_unit = state.attributes.get("unit_of_measurement")
         unit = normalize_volume_unit(raw_unit)
         if unit is None:
             # Unbekannte oder fehlende Einheit: nichts zählen; der nächste Wert mit bekannter Einheit ist Bezugswert
             self._need_baseline, self._bridge_gap = True, False
             self._report_unit_problem(str(raw_unit) if raw_unit else "–")
-            return
+            return False
         self._clear_unit_problem()
         unit_changed = self._last_unit is not None and unit != self._last_unit
         baseline = self._need_baseline or unit_changed
@@ -200,12 +205,13 @@ class SoftenerManager:
             liters = finite_float(liters)
         except (TypeError, ValueError, OverflowError):
             self._need_baseline, self._bridge_gap = True, False
-            return
+            return False
         events = self.model.on_meter(liters, now, baseline_only=baseline, bridge_gap=bridge)
         self._need_baseline, self._bridge_gap = False, True
         if events:
             self._log_events(events)
             self._update_notification()
+        return bool(events)
 
     def _report_unit_problem(self, unit: str) -> None:
         if self._unit_problem == unit:
@@ -232,9 +238,14 @@ class SoftenerManager:
         new_state = event.data.get("new_state")
         if new_state is None:
             return
-        self._process_state(new_state, dt_util.as_local(new_state.last_updated))
+        now = dt_util.as_local(new_state.last_updated)
+        evaluated = self._process_state(new_state, now)
         self._publish()
-        self._save_later()
+        if evaluated:
+            self._save_later()
+        elif self.model.window_day(now) is not None:
+            # Außerhalb des Fensters braucht ein Neustart den Zählerstand nicht: Er setzt nur einen neuen Bezugswert
+            self._save_later(METER_SAVE_DELAY)
 
     @callback
     def _handle_window_end(self, now: datetime) -> None:
@@ -382,6 +393,9 @@ class SoftenerManager:
         if not self.model.regen_overdue(now):
             persistent_notification.async_dismiss(self.hass, nid)
             return
+        if self.model.state.last_regen_at is None:
+            self._notify(nid, "no_regeneration", name=self.entry.title)
+            return
         self._notify(
             nid,
             "regeneration_overdue",
@@ -418,5 +432,10 @@ class SoftenerManager:
     async def _async_update_data(self) -> dict[str, Any]:
         return self.snapshot()
 
-    def _save_later(self) -> None:
-        self._store.async_delay_save(self.model.to_dict, SAVE_DELAY)
+    def _save_later(self, delay: float = SAVE_DELAY) -> None:
+        """Speichern vormerken. Ein früher vorgemerkter Termin bleibt: Store würde ihn sonst immer weiter verschieben."""
+        now = self.hass.loop.time()
+        if now < self._save_due <= now + delay:
+            return
+        self._save_due = now + delay
+        self._store.async_delay_save(self.model.to_dict, delay)

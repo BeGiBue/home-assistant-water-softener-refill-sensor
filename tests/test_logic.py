@@ -64,9 +64,35 @@ class RegenerationDetection(unittest.TestCase):
                     m.set_stock(invalid)
                 self.assertEqual(m.to_dict(), before)
 
+    def test_short_drop_of_the_meter_is_not_counted(self):
+        for gap in (False, True):  # mit und ohne kurzen Ausfall vor dem falschen Stand
+            m = model()
+            m.on_meter(1300, at(6, 2, 5))
+            m.on_meter(0, at(6, 2, 10), baseline_only=gap, bridge_gap=gap)
+            m.on_meter(1310, at(6, 2, 11))
+            m.on_meter(1312, at(6, 2, 20))
+            self.assertEqual(m.state.window_usage_l, 12)
+
+    def test_replaced_meter_counts_from_its_own_reading(self):
+        m = model()
+        m.on_meter(5000, at(5, 12))
+        m.on_meter(0, at(5, 13))
+        m.on_meter(10, at(6, 1, 59))
+        m.on_meter(62, at(6, 2, 30))
+        self.assertEqual(m.state.window_usage_l, 52)
+
+    def test_never_detected_regeneration_is_overdue_after_seven_days(self):
+        m = model()
+        m.state.monitoring_since = at(1, 10)
+        self.assertFalse(m.regen_overdue(at(8, 1)))
+        self.assertTrue(m.regen_overdue(at(8, 4, 5)))
+        self.assertIsNone(m.next_regen_due(TZ))
+        m.set_last_regeneration(at(7, 2), at(8, 5))
+        self.assertFalse(m.regen_overdue(at(8, 5)))
+
     def test_finite_readings_cannot_overflow_window_usage(self):
         m = model()
-        for value in (0, 1e308, 0, 1e308):
+        for value in (0, 1e308, 0, 0.9e308):
             m.on_meter(value, at(6, 2, 1))
         self.assertTrue(math.isfinite(m.state.window_usage_l))
         self.assertIsNone(m.state.last_value_l)
@@ -437,6 +463,37 @@ class RegensSinceRefillRelative(unittest.TestCase):
         m.set_regens_since_refill(15)  # eine weniger: +1,28 kg, begrenzt auf 25 kg
         self.assertAlmostEqual(m.state.stock_kg, 25.0)
         self.assertEqual(m.state.total_regens, 16)
+
+    def test_mistyped_count_can_be_corrected(self):
+        m = model(capacity_kg=17, per_regen_kg=1.28)
+        m.set_regens_since_refill(4)
+        m.set_regens_since_refill(55)  # vertippt
+        self.assertEqual(m.state.stock_kg, 0.0)
+        m = SoftenerModel.from_dict(m.settings, m.to_dict())  # auch nach einem Neustart
+        m.add_manual_regeneration(at(6, 2))  # inzwischen kam eine Regeneration dazu
+        m.set_regens_since_refill(6)
+        self.assertAlmostEqual(m.state.stock_kg, 17 - 6 * 1.28)
+        # Nach unten vertippt und berichtigt
+        m.set_regens_since_refill(0)
+        m.set_regens_since_refill(6)
+        self.assertAlmostEqual(m.state.stock_kg, 17 - 6 * 1.28)
+
+    def test_manual_stock_and_refill_end_the_correction(self):
+        for change in (lambda m: m.set_stock(5), lambda m: m.refill(at(7, 9), 5)):
+            m = model(capacity_kg=17, per_regen_kg=1)
+            m.set_regens_since_refill(55)
+            change(m)
+            m.set_regens_since_refill(53)
+            self.assertAlmostEqual(m.state.stock_kg, 7.0)
+
+    def test_surplus_above_full_does_not_hide_later_regenerations(self):
+        m = model(capacity_kg=17, per_regen_kg=1)
+        m.set_regens_since_refill(4)
+        m.set_stock(17)
+        m.set_regens_since_refill(0)
+        m.add_manual_regeneration(at(6, 2))
+        m.set_regens_since_refill(2)
+        self.assertAlmostEqual(m.state.stock_kg, 15.0)
 
     def test_fresh_setup(self):
         m = SoftenerModel(Settings(capacity_kg=25, per_regen_kg=1.28), initial_stock_kg=25)
