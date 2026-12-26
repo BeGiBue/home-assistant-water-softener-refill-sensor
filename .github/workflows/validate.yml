@@ -19,6 +19,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Hassfest und HACS laden fremden Code in der jeweils neuesten Fassung: nur Leserechte
+permissions:
+  contents: read
+
 jobs:
   hassfest:
     name: Hassfest
