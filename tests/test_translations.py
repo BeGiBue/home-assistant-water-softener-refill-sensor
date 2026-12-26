@@ -46,8 +46,8 @@ class Translations(unittest.TestCase):
             self.assertEqual(used, set(_load(lang)["exceptions"]), lang)
 
     def test_notification_texts(self):
-        used = set(re.findall(r'"(unknown_unit|low_salt_one|low_salt|regeneration_overdue)"', _source()))
-        self.assertEqual(used, {"unknown_unit", "low_salt", "low_salt_one", "regeneration_overdue"})
+        used = set(re.findall(r'"(unknown_unit|low_salt_one|low_salt|no_regeneration|regeneration_overdue)"', _source()))
+        self.assertEqual(used, {"unknown_unit", "low_salt", "low_salt_one", "no_regeneration", "regeneration_overdue"})
         for lang in ("de", "en"):
             issues = _load(lang)["issues"]
             self.assertEqual(set(issues), used, lang)

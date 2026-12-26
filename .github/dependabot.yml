@@ -8,6 +8,9 @@ updates:
     groups:
       test-dependencies:
         patterns: ["*"]
+    ignore:
+      # gehört zur Version von Home Assistant, siehe requirements_test.txt
+      - dependency-name: habluetooth
   - package-ecosystem: github-actions
     directory: /
     schedule:

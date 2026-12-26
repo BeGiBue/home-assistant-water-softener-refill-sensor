@@ -1,3 +1,5 @@
 # Tests mit echtem Home Assistant (tests_ha/): pytest-homeassistant-custom-component legt die HA-Version fest.
 # 0.13.375 = Home Assistant 2026.10.4 (braucht Python 3.14); die CI prüft zusätzlich 0.13.190 = 2024.12.0 (Mindestversion aus hacs.json).
 pytest-homeassistant-custom-component==0.13.375
+# Das Testpaket legt habluetooth nicht fest; 7.1.2 gehört zu Home Assistant 2026.10.4 (package_constraints.txt)
+habluetooth==7.1.2
