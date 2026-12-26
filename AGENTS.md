@@ -70,6 +70,6 @@ Beantworte alle zehn Fragen der [Berichtsvorlage](.github/pull_request_template.
 ## Dokumentation und Texte
 
 - Die README ist zweisprachig, erst Englisch, dann Deutsch. Der CHANGELOG nennt jede Änderung in beiden Sprachen. Ändert sich das Verhalten, werden alle betroffenen Stellen im selben Pull Request angepasst.
-- `translations/de.json` und `translations/en.json` immer gemeinsam und gleichwertig pflegen.
+- `translations/de.json` und `translations/en.json` immer gemeinsam und gleichwertig pflegen. Englisch ist Standard, Deutsch erscheint bei deutscher Sprache von Home Assistant.
 - Texte für README, CHANGELOG und Release-Notizen vor dem Vorschlag mit dem Skill `humanizer:humanizer` überarbeiten. Code, Befehle, Pfade und Einheiten bleiben unverändert.
 - Die Domain `water_softener_refill_sensor` bleibt unverändert.

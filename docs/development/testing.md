@@ -8,7 +8,7 @@ Ergänzt die [Projektregeln](../../AGENTS.md).
 | Echtes Home Assistant | `pip install -r requirements_test.txt`, dann `python3 -m pytest` | maßgeblich für die Anbindung |
 | Echte Anlage des Inhabers | nur durch den Inhaber oder mit seiner Zustimmung | – |
 
-`tests/test_integration_smoke.py` nutzt Attrappen (`tests/ha_stubs.py`). Sie prüfen den eigenen Ablauf, nicht die echte Schnittstelle, und liefern nur Module aus `ALLOWED_MODULES`. Bei Änderungen an der Anbindung (Importe, Basisklassen, Signaturen, Formulare) einen Test in `tests_ha/` ergänzen.
+`tests/test_integration_smoke.py` nutzt Attrappen (`tests/ha_stubs.py`). Sie prüfen den eigenen Ablauf, nicht die echte Schnittstelle, und liefern nur Module aus `ALLOWED_MODULES`. Ein neues Modul von Home Assistant dort bewusst ergänzen. Bei Änderungen an der Anbindung (Importe, Basisklassen, Signaturen, Formulare) einen Test in `tests_ha/` ergänzen.
 
 Simulation und echte Anlage getrennt ausweisen. Fehlende Prüfungen mit Grund und verbleibendem Risiko nennen.
 

@@ -24,7 +24,7 @@ Die Integration zählt die Regenerationen einer Enthärtungsanlage über den Was
 - Das Speicherformat (`Store`, Version 1) nicht brechen. Neue Felder in `State` und `from_dict` bekommen einen Standardwert.
 - Neue Option: `const.py` (Schlüssel und Standard), `config_flow.py` (Schema, Prüfung), `manager.py` (`settings_from_entry`), beide Übersetzungen und `README.md`.
 - Neue Entität: Beschreibung in `sensor.py` oder eigene Plattform, Name in beiden Übersetzungen, Eintrag in der Tabelle der `README.md`.
-- Die Mindestversion von Home Assistant steht in `hacs.json`.
+- Die Mindestversion von Home Assistant steht in `hacs.json`. Der Zugriff auf `config_entry` im Optionsfluss braucht mindestens 2024.11.
 - Fehler der Dienste als `ServiceValidationError` mit `translation_key` (Texte unter `exceptions`, Hilfsfunktion `service_error`). Meldungstexte stehen unter `issues`. Log-Meldungen sind englisch.
 
 ## Zeitfenster
