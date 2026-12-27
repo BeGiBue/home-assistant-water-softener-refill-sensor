@@ -33,6 +33,7 @@ jobs:
 
   hacs:
     name: HACS
+    if: github.repository == 'BeGiBue/home-assistant-water-softener-refill-sensor'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
