@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+
+- New languages: French, Spanish, Portuguese, Italian and Ukrainian for setup, entities, notices and actions. Existing setups in these languages show the new entity names after the update; device name and entity IDs stay the same. / Neue Sprachen: Französisch, Spanisch, Portugiesisch, Italienisch und Ukrainisch für Einrichtung, Entitäten, Meldungen und Aktionen. Bestehende Einrichtungen in diesen Sprachen zeigen nach dem Update die neuen Entitätsnamen. Gerätename und Entitäts-IDs bleiben gleich.
+
 ## 2.3.0
 
 - Fixed: with a water meter that reports more often than every 30 seconds, nothing was saved while Home Assistant was running. After a crash or power failure, refills and regenerations were missing. Changes are now saved within a second, and meter readings are only written during the time window. / Behoben: Meldete der Wasserzähler öfter als alle 30 Sekunden, wurde im laufenden Betrieb nichts gespeichert. Nach Absturz oder Stromausfall fehlten Nachfüllungen und Regenerationen. Änderungen werden jetzt innerhalb einer Sekunde gespeichert, Zählerstände nur noch im Zeitfenster geschrieben.

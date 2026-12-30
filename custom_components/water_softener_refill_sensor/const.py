@@ -18,16 +18,25 @@ CONF_CLOCK_MODE = "clock_mode"
 CONF_MAX_INTERVAL = "max_interval_days"
 
 DEFAULT_NAME = "Water softener"
-DEFAULT_NAME_DE = "Enthärtungsanlage"
+# Name und Modellbezeichnung des Geräts je Sprache; Home Assistant übersetzt beide nicht selbst
+DEVICE_TEXTS = {
+    "de": ("Enthärtungsanlage", "Regenerations- und Salzüberwachung"),
+    "en": (DEFAULT_NAME, "Regeneration and salt monitoring"),
+    "es": ("Descalcificador", "Supervisión de regeneraciones y sal"),
+    "fr": ("Adoucisseur d’eau", "Suivi des régénérations et du sel"),
+    "it": ("Addolcitore", "Monitoraggio di rigenerazioni e sale"),
+    "pt": ("Descalcificador", "Monitorização de regenerações e sal"),
+    "uk": ("Пом’якшувач води", "Контроль регенерацій і солі"),
+}
 
 
 def is_german(language: str | None) -> bool:
     return str(language or "").lower().startswith("de")
 
 
-def default_name(language: str | None) -> str:
-    """Standardname je nach Sprache von Home Assistant (Deutsch oder sonst Englisch)."""
-    return DEFAULT_NAME_DE if is_german(language) else DEFAULT_NAME
+def device_texts(language: str | None) -> tuple[str, str]:
+    """Standardname und Modellbezeichnung in der Sprache von Home Assistant, sonst Englisch."""
+    return DEVICE_TEXTS.get(str(language or "").split("-")[0], DEVICE_TEXTS["en"])
 
 
 DEFAULT_CAPACITY_KG = 17.0

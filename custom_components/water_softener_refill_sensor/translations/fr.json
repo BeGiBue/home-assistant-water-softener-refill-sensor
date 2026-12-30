@@ -1,0 +1,267 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer l’adoucisseur d’eau",
+        "description": "Compte les régénérations à l’aide du compteur d’eau et suit le stock de sel. Une régénération est détectée lorsque la consommation d’eau dépasse le seuil pendant la plage horaire.",
+        "data": {
+          "name": "Nom",
+          "water_entity": "Compteur d’eau (index)",
+          "capacity_kg": "Capacité du bac à sel",
+          "per_regen_kg": "Consommation de sel par régénération",
+          "initial_stock_kg": "Stock de sel actuel",
+          "threshold_l": "Seuil de consommation d’eau",
+          "window_start_hour": "Plage horaire de (heure)",
+          "window_end_hour": "Plage horaire à (heure)",
+          "clock_mode": "Horloge de l’adoucisseur",
+          "warn_remaining": "Alerte à partir d’un reste de (régénérations)",
+          "max_interval_days": "Régénération au plus tard après (jours, 0 = ne pas vérifier)"
+        },
+        "data_description": {
+          "water_entity": "Capteur donnant l’index cumulé dans une unité de volume (L, m³, gal, ft³ …), par ex. celui du tableau de bord Énergie. Il devrait transmettre une valeur toutes les quelques minutes. S’il ne transmet qu’une fois par heure, l’eau consommée avant la plage horaire est aussi comptée.",
+          "capacity_kg": "Combien de kilogrammes de sel le bac peut-il contenir ?",
+          "per_regen_kg": "Combien de kilogrammes de sel une régénération consomme-t-elle ?",
+          "initial_stock_kg": "Facultatif. Laissez vide si le bac est plein en ce moment.",
+          "threshold_l": "Une régénération est comptée si la consommation d’eau dépasse cette quantité pendant la plage horaire.",
+          "window_start_hour": "Début de la plage horaire selon l’horloge de l’adoucisseur (2 h par défaut).",
+          "window_end_hour": "Fin de la plage horaire (3 h par défaut). Doit être postérieure au début.",
+          "clock_mode": "L’adoucisseur ne passe pas de lui-même à l’heure d’été ou d’hiver. La plage horaire suit l’horloge de l’adoucisseur : si elle reste à l’heure d’hiver, la plage est décalée d’une heure plus tard en heure locale pendant l’été.",
+          "warn_remaining": "À partir de ce reste calculé, une notification s’affiche jusqu’à la confirmation du remplissage.",
+          "max_interval_days": "L’adoucisseur doit effectuer une nouvelle régénération au plus tard ce nombre de jours après la précédente (régénération d’hygiène, voir la notice de l’adoucisseur). Sinon, « Régénération en retard » s’affiche. Avec 0, la vérification est désactivée et une panne de l’adoucisseur passe aussi inaperçue."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "La fin de la plage horaire doit être postérieure au début.",
+      "per_regen_too_large": "La consommation de sel par régénération ne doit pas dépasser la capacité du bac.",
+      "stock_too_large": "Le stock de sel actuel ne doit pas dépasser la capacité du bac.",
+      "invalid_number": "Veuillez saisir un nombre fini.",
+      "clock_mode_invalid": "Veuillez choisir un réglage valide pour l’horloge de l’adoucisseur."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres de l’adoucisseur d’eau",
+        "data": {
+          "water_entity": "Compteur d’eau (index)",
+          "capacity_kg": "Capacité du bac à sel",
+          "per_regen_kg": "Consommation de sel par régénération",
+          "threshold_l": "Seuil de consommation d’eau",
+          "window_start_hour": "Plage horaire de (heure)",
+          "window_end_hour": "Plage horaire à (heure)",
+          "clock_mode": "Horloge de l’adoucisseur",
+          "warn_remaining": "Alerte à partir d’un reste de (régénérations)",
+          "max_interval_days": "Régénération au plus tard après (jours, 0 = ne pas vérifier)"
+        },
+        "data_description": {
+          "water_entity": "Capteur donnant l’index cumulé dans une unité de volume (L, m³, gal, ft³ …). Il devrait transmettre une valeur toutes les quelques minutes. S’il ne transmet qu’une fois par heure, l’eau consommée avant la plage horaire est aussi comptée.",
+          "capacity_kg": "Combien de kilogrammes de sel le bac peut-il contenir ? Un stock supérieur est limité à cette valeur.",
+          "per_regen_kg": "Combien de kilogrammes de sel une régénération consomme-t-elle ?",
+          "threshold_l": "Une régénération est comptée si la consommation d’eau dépasse cette quantité pendant la plage horaire.",
+          "window_start_hour": "Début de la plage horaire selon l’horloge de l’adoucisseur (2 h par défaut).",
+          "window_end_hour": "Fin de la plage horaire (3 h par défaut). Doit être postérieure au début ; l’évaluation a lieu une minute plus tard.",
+          "clock_mode": "L’adoucisseur ne passe pas de lui-même à l’heure d’été ou d’hiver. La plage horaire suit l’horloge de l’adoucisseur : si elle reste à l’heure d’hiver, la plage est décalée d’une heure plus tard en heure locale pendant l’été.",
+          "warn_remaining": "À partir de ce reste calculé, une notification s’affiche jusqu’à la confirmation du remplissage.",
+          "max_interval_days": "L’adoucisseur doit effectuer une nouvelle régénération au plus tard ce nombre de jours après la précédente (régénération d’hygiène, voir la notice de l’adoucisseur). Sinon, « Régénération en retard » s’affiche. Avec 0, la vérification est désactivée et une panne de l’adoucisseur passe aussi inaperçue."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "La fin de la plage horaire doit être postérieure au début.",
+      "per_regen_too_large": "La consommation de sel par régénération ne doit pas dépasser la capacité du bac.",
+      "invalid_number": "Veuillez saisir un nombre fini.",
+      "clock_mode_invalid": "Veuillez choisir un réglage valide pour l’horloge de l’adoucisseur."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_regenerations": {
+        "name": "Régénérations au total"
+      },
+      "regenerations_since_refill": {
+        "name": "Régénérations depuis le remplissage"
+      },
+      "salt_stock": {
+        "name": "Stock de sel"
+      },
+      "salt_level": {
+        "name": "Niveau de sel"
+      },
+      "regenerations_left": {
+        "name": "Régénérations restantes"
+      },
+      "last_regeneration": {
+        "name": "Dernière régénération"
+      },
+      "last_refill": {
+        "name": "Dernier remplissage"
+      },
+      "window_usage": {
+        "name": "Consommation pendant la plage horaire"
+      },
+      "next_regeneration_due": {
+        "name": "Prochaine régénération au plus tard"
+      }
+    },
+    "binary_sensor": {
+      "refill_needed": {
+        "name": "Remettre du sel"
+      },
+      "regeneration_overdue": {
+        "name": "Régénération en retard"
+      }
+    },
+    "number": {
+      "refill_amount": {
+        "name": "Quantité de sel ajoutée"
+      },
+      "regenerations_since_refill_input": {
+        "name": "Corriger les régénérations depuis le remplissage"
+      }
+    },
+    "button": {
+      "confirm_refill": {
+        "name": "Sel ajouté"
+      },
+      "confirm_full": {
+        "name": "Bac plein"
+      }
+    },
+    "datetime": {
+      "last_regeneration_input": {
+        "name": "Corriger la dernière régénération"
+      }
+    }
+  },
+  "services": {
+    "refill": {
+      "name": "Sel ajouté",
+      "description": "Confirme l’ajout de sel. La quantité ajoutée en kg est obligatoire et s’ajoute au stock (au maximum jusqu’au plein). L’avertissement disparaît dès que le stock repasse au-dessus du seuil d’alerte.",
+      "fields": {
+        "config_entry": {
+          "name": "Adoucisseur d’eau",
+          "description": "Nécessaire uniquement si plusieurs adoucisseurs sont configurés."
+        },
+        "kg": {
+          "name": "Quantité ajoutée",
+          "description": "Quantité ajoutée en kg (supérieure à 0)."
+        }
+      }
+    },
+    "set_salt_stock": {
+      "name": "Définir le stock de sel",
+      "description": "Fixe le stock de sel calculé à une valeur précise (par ex. après un contrôle du bac). « Régénérations depuis le remplissage » reste inchangé ; les deux valeurs sont indépendantes.",
+      "fields": {
+        "config_entry": {
+          "name": "Adoucisseur d’eau",
+          "description": "Nécessaire uniquement si plusieurs adoucisseurs sont configurés."
+        },
+        "kg": {
+          "name": "Stock de sel",
+          "description": "Stock actuel en kg."
+        }
+      }
+    },
+    "add_regeneration": {
+      "name": "Ajouter une régénération",
+      "description": "Ajoute manuellement une régénération non détectée (les compteurs et le stock de sel sont ajustés). Sans date, le moment présent est utilisé ; une date plus ancienne ne fait pas reculer la dernière régénération.",
+      "fields": {
+        "config_entry": {
+          "name": "Adoucisseur d’eau",
+          "description": "Nécessaire uniquement si plusieurs adoucisseurs sont configurés."
+        },
+        "count": {
+          "name": "Nombre",
+          "description": "Nombre de régénérations à ajouter."
+        },
+        "datetime": {
+          "name": "Date et heure",
+          "description": "Facultatif : moment de la régénération (pas dans le futur ; sans fuseau horaire, heure locale). Par défaut : maintenant."
+        }
+      }
+    },
+    "set_last_regeneration": {
+      "name": "Définir la dernière régénération",
+      "description": "Fixe la date de la dernière régénération (par ex. lue sur l’écran de l’adoucisseur). Détermine « Prochaine régénération au plus tard » et l’avertissement « Régénération en retard ». Les compteurs et le stock de sel restent inchangés.",
+      "fields": {
+        "config_entry": {
+          "name": "Adoucisseur d’eau",
+          "description": "Nécessaire uniquement si plusieurs adoucisseurs sont configurés."
+        },
+        "datetime": {
+          "name": "Date et heure",
+          "description": "Date et heure de la dernière régénération (pas dans le futur)."
+        }
+      }
+    },
+    "set_regenerations_since_refill": {
+      "name": "Définir les régénérations depuis le remplissage",
+      "description": "Fixe le nombre connu de régénérations depuis le dernier remplissage complet. Le stock de sel change en conséquence : de (ancien nombre − nouveau nombre) × sel par régénération, limité entre 0 et la capacité du bac. Confirmer de nouveau la même valeur ne change rien.",
+      "fields": {
+        "config_entry": {
+          "name": "Adoucisseur d’eau",
+          "description": "Nécessaire uniquement si plusieurs adoucisseurs sont configurés."
+        },
+        "count": {
+          "name": "Nombre",
+          "description": "Régénérations depuis le dernier remplissage complet du bac."
+        }
+      }
+    }
+  },
+  "issues": {
+    "unknown_unit": {
+      "title": "Unité du compteur d’eau inconnue",
+      "description": "Le compteur d’eau {entity} de l’adoucisseur « {name} » transmet l’unité « {unit} ». Ce n’est pas une unité de volume connue (sont connues par ex. L, mL, m³, gal, ft³, CCF). Tant que c’est le cas, l’index n’est pas compté et aucune régénération n’est détectée.\n\nVeuillez définir une unité de volume pour le capteur ou choisir un autre compteur d’eau dans les paramètres de l’intégration. Cet avertissement disparaît dès qu’une valeur avec une unité connue arrive."
+    },
+    "low_salt": {
+      "title": "Remettre du sel",
+      "description": "Le stock de sel calculé de l’adoucisseur « {name} » est presque épuisé. Régénérations encore possibles : {left} ({stock} kg sur {capacity} kg).\n\nVeuillez remettre du sel et confirmer la quantité en kg : saisissez-la dans « Quantité de sel ajoutée » (appareil « {name} ») et appuyez sur « Sel ajouté », appuyez sur « Bac plein » si le bac est plein, ou lancez l’action `water_softener_refill_sensor.refill` avec `kg`. Cet avertissement reste affiché jusqu’à ce qu’une quantité soit confirmée et que le stock repasse au-dessus du seuil d’alerte."
+    },
+    "low_salt_one": {
+      "title": "Remettre du sel",
+      "description": "Le stock de sel calculé de l’adoucisseur « {name} » est presque épuisé. Régénérations encore possibles : {left} ({stock} kg sur {capacity} kg).\n\nVeuillez remettre du sel et confirmer la quantité en kg : saisissez-la dans « Quantité de sel ajoutée » (appareil « {name} ») et appuyez sur « Sel ajouté », appuyez sur « Bac plein » si le bac est plein, ou lancez l’action `water_softener_refill_sensor.refill` avec `kg`. Cet avertissement reste affiché jusqu’à ce qu’une quantité soit confirmée et que le stock repasse au-dessus du seuil d’alerte."
+    },
+    "no_regeneration": {
+      "title": "Aucune régénération détectée",
+      "description": "Aucune régénération n’a été détectée pour l’adoucisseur « {name} » depuis le début de la surveillance, bien que l’intervalle maximal configuré soit écoulé (jours : {days}). Le stock de sel n’est donc pas diminué.\n\nVeuillez vérifier dans les paramètres de l’intégration : compteur d’eau, plage horaire, « Horloge de l’adoucisseur », seuil et « Régénération au plus tard après ». Le compteur d’eau doit transmettre plusieurs nouveaux index pendant la plage horaire. Une régénération qui a bien eu lieu peut être ajoutée avec l’action `water_softener_refill_sensor.add_regeneration`. Cet avertissement disparaît dès qu’une régénération est comptée ou que « Corriger la dernière régénération » est défini."
+    },
+    "regeneration_overdue": {
+      "title": "Régénération en retard",
+      "description": "Aucune régénération n’a été détectée pour l’adoucisseur « {name} » le jour prévu ({due}) (dernière régénération détectée : {last}). Intervalle maximal configuré en jours : {days}. S’il ne correspond pas à votre adoucisseur, modifiez « Régénération au plus tard après » sous Configurer.\n\nCauses possibles : le compteur d’eau était indisponible pendant la plage horaire, le réglage « Horloge de l’adoucisseur » ne correspond pas à l’adoucisseur, ou l’adoucisseur est en panne. Une régénération qui a bien eu lieu peut être ajoutée avec l’action `water_softener_refill_sensor.add_regeneration` (éventuellement avec la date `datetime`). Cet avertissement disparaît dès qu’une régénération est de nouveau comptée."
+    }
+  },
+  "exceptions": {
+    "refill_amount_required": {
+      "message": "Veuillez indiquer la quantité de sel ajoutée en kg (supérieure à 0)."
+    },
+    "datetime_in_future": {
+      "message": "La date ne doit pas être dans le futur."
+    },
+    "negative_count": {
+      "message": "Le nombre de régénérations ne doit pas être négatif."
+    },
+    "unknown_entry": {
+      "message": "Entrée inconnue : {entry_id}"
+    },
+    "no_entry": {
+      "message": "Aucun adoucisseur d’eau n’est configuré."
+    },
+    "multiple_entries": {
+      "message": "Plusieurs adoucisseurs sont configurés : veuillez indiquer l’entrée (config_entry)."
+    },
+    "invalid_amount": {
+      "message": "La quantité de sel doit être un nombre fini."
+    }
+  },
+  "selector": {
+    "clock_mode": {
+      "options": {
+        "standard": "Reste toute l’année à l’heure d’hiver",
+        "dst": "Reste toute l’année à l’heure d’été",
+        "manual": "Est réglée à la main après le changement d’heure"
+      }
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura l’addolcitore",
+        "description": "Conta le rigenerazioni tramite il contatore dell’acqua e calcola la scorta di sale. Una rigenerazione viene rilevata quando nella fascia oraria si consuma più acqua della soglia.",
+        "data": {
+          "name": "Nome",
+          "water_entity": "Contatore dell’acqua (lettura)",
+          "capacity_kg": "Capacità del serbatoio del sale",
+          "per_regen_kg": "Consumo di sale per rigenerazione",
+          "initial_stock_kg": "Scorta di sale attuale",
+          "threshold_l": "Soglia di consumo d’acqua",
+          "window_start_hour": "Fascia oraria da (ora)",
+          "window_end_hour": "Fascia oraria a (ora)",
+          "clock_mode": "Orologio dell’addolcitore",
+          "warn_remaining": "Avvisa quando restano (rigenerazioni)",
+          "max_interval_days": "Rigenerazione al più tardi dopo (giorni, 0 = non controllare)"
+        },
+        "data_description": {
+          "water_entity": "Sensore con la lettura cumulativa in un’unità di volume (L, m³, gal, ft³ …), ad es. quello della dashboard Energia. Dovrebbe inviare valori ogni pochi minuti. Se li invia solo ogni ora, conta anche l’acqua consumata prima della fascia oraria.",
+          "capacity_kg": "Quanti chilogrammi di sale può contenere il serbatoio?",
+          "per_regen_kg": "Quanti chilogrammi di sale consuma una rigenerazione?",
+          "initial_stock_kg": "Facoltativo. Lascia vuoto se il serbatoio è pieno in questo momento.",
+          "threshold_l": "Una rigenerazione viene contata se nella fascia oraria si consuma più acqua di questa quantità.",
+          "window_start_hour": "Inizio della fascia oraria secondo l’orologio dell’addolcitore (predefinito: le 2).",
+          "window_end_hour": "Fine della fascia oraria (predefinito: le 3). Deve essere successiva all’inizio.",
+          "clock_mode": "L’addolcitore non passa da solo all’ora legale o solare. La fascia oraria segue l’orologio dell’addolcitore: se resta sull’ora solare, in estate la fascia è un’ora più tardi nell’ora locale.",
+          "warn_remaining": "Da questa scorta residua calcolata appare un avviso finché non confermi il riempimento.",
+          "max_interval_days": "L’addolcitore deve rigenerare di nuovo al più tardi questo numero di giorni dopo l’ultima rigenerazione (rigenerazione igienica, vedi il manuale dell’addolcitore). Se non avviene, appare «Rigenerazione in ritardo». Con 0 il controllo è disattivato e anche un guasto dell’addolcitore passa inosservato."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "La fine della fascia oraria deve essere successiva all’inizio.",
+      "per_regen_too_large": "Il consumo di sale per rigenerazione non può superare la capacità del serbatoio.",
+      "stock_too_large": "La scorta di sale attuale non può superare la capacità del serbatoio.",
+      "invalid_number": "Inserisci un numero finito.",
+      "clock_mode_invalid": "Scegli un’impostazione valida per l’orologio dell’addolcitore."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni dell’addolcitore",
+        "data": {
+          "water_entity": "Contatore dell’acqua (lettura)",
+          "capacity_kg": "Capacità del serbatoio del sale",
+          "per_regen_kg": "Consumo di sale per rigenerazione",
+          "threshold_l": "Soglia di consumo d’acqua",
+          "window_start_hour": "Fascia oraria da (ora)",
+          "window_end_hour": "Fascia oraria a (ora)",
+          "clock_mode": "Orologio dell’addolcitore",
+          "warn_remaining": "Avvisa quando restano (rigenerazioni)",
+          "max_interval_days": "Rigenerazione al più tardi dopo (giorni, 0 = non controllare)"
+        },
+        "data_description": {
+          "water_entity": "Sensore con la lettura cumulativa in un’unità di volume (L, m³, gal, ft³ …). Dovrebbe inviare valori ogni pochi minuti. Se li invia solo ogni ora, conta anche l’acqua consumata prima della fascia oraria.",
+          "capacity_kg": "Quanti chilogrammi di sale può contenere il serbatoio? Una scorta maggiore viene limitata a questo valore.",
+          "per_regen_kg": "Quanti chilogrammi di sale consuma una rigenerazione?",
+          "threshold_l": "Una rigenerazione viene contata se nella fascia oraria si consuma più acqua di questa quantità.",
+          "window_start_hour": "Inizio della fascia oraria secondo l’orologio dell’addolcitore (predefinito: le 2).",
+          "window_end_hour": "Fine della fascia oraria (predefinito: le 3). Deve essere successiva all’inizio; la valutazione avviene un minuto dopo.",
+          "clock_mode": "L’addolcitore non passa da solo all’ora legale o solare. La fascia oraria segue l’orologio dell’addolcitore: se resta sull’ora solare, in estate la fascia è un’ora più tardi nell’ora locale.",
+          "warn_remaining": "Da questa scorta residua calcolata appare un avviso finché non confermi il riempimento.",
+          "max_interval_days": "L’addolcitore deve rigenerare di nuovo al più tardi questo numero di giorni dopo l’ultima rigenerazione (rigenerazione igienica, vedi il manuale dell’addolcitore). Se non avviene, appare «Rigenerazione in ritardo». Con 0 il controllo è disattivato e anche un guasto dell’addolcitore passa inosservato."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "La fine della fascia oraria deve essere successiva all’inizio.",
+      "per_regen_too_large": "Il consumo di sale per rigenerazione non può superare la capacità del serbatoio.",
+      "invalid_number": "Inserisci un numero finito.",
+      "clock_mode_invalid": "Scegli un’impostazione valida per l’orologio dell’addolcitore."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_regenerations": {
+        "name": "Rigenerazioni totali"
+      },
+      "regenerations_since_refill": {
+        "name": "Rigenerazioni dal riempimento"
+      },
+      "salt_stock": {
+        "name": "Scorta di sale"
+      },
+      "salt_level": {
+        "name": "Livello del sale"
+      },
+      "regenerations_left": {
+        "name": "Rigenerazioni rimanenti"
+      },
+      "last_regeneration": {
+        "name": "Ultima rigenerazione"
+      },
+      "last_refill": {
+        "name": "Ultimo riempimento"
+      },
+      "window_usage": {
+        "name": "Consumo nella fascia oraria"
+      },
+      "next_regeneration_due": {
+        "name": "Prossima rigenerazione al più tardi"
+      }
+    },
+    "binary_sensor": {
+      "refill_needed": {
+        "name": "Aggiungere sale"
+      },
+      "regeneration_overdue": {
+        "name": "Rigenerazione in ritardo"
+      }
+    },
+    "number": {
+      "refill_amount": {
+        "name": "Quantità di sale aggiunta"
+      },
+      "regenerations_since_refill_input": {
+        "name": "Correggi rigenerazioni dal riempimento"
+      }
+    },
+    "button": {
+      "confirm_refill": {
+        "name": "Sale aggiunto"
+      },
+      "confirm_full": {
+        "name": "Serbatoio pieno"
+      }
+    },
+    "datetime": {
+      "last_regeneration_input": {
+        "name": "Correggi ultima rigenerazione"
+      }
+    }
+  },
+  "services": {
+    "refill": {
+      "name": "Sale aggiunto",
+      "description": "Conferma l’aggiunta di sale. La quantità in kg è obbligatoria e viene sommata alla scorta (al massimo fino al pieno). L’avviso termina quando la scorta torna sopra la soglia di avviso.",
+      "fields": {
+        "config_entry": {
+          "name": "Addolcitore",
+          "description": "Necessario solo se sono configurati più addolcitori."
+        },
+        "kg": {
+          "name": "Quantità aggiunta",
+          "description": "Quantità aggiunta in kg (maggiore di 0)."
+        }
+      }
+    },
+    "set_salt_stock": {
+      "name": "Imposta scorta di sale",
+      "description": "Imposta la scorta di sale calcolata su un valore preciso (ad es. dopo aver controllato il serbatoio). «Rigenerazioni dal riempimento» non cambia; i due valori sono indipendenti.",
+      "fields": {
+        "config_entry": {
+          "name": "Addolcitore",
+          "description": "Necessario solo se sono configurati più addolcitori."
+        },
+        "kg": {
+          "name": "Scorta di sale",
+          "description": "Scorta attuale in kg."
+        }
+      }
+    },
+    "add_regeneration": {
+      "name": "Aggiungi rigenerazione",
+      "description": "Aggiunge a mano una rigenerazione non rilevata (contatori e scorta di sale vengono adeguati). Senza data si usa il momento attuale; una data precedente non sposta indietro l’ultima rigenerazione.",
+      "fields": {
+        "config_entry": {
+          "name": "Addolcitore",
+          "description": "Necessario solo se sono configurati più addolcitori."
+        },
+        "count": {
+          "name": "Numero",
+          "description": "Numero di rigenerazioni da aggiungere."
+        },
+        "datetime": {
+          "name": "Data e ora",
+          "description": "Facoltativo: quando è avvenuta la rigenerazione (non nel futuro; senza fuso orario vale l’ora locale). Predefinito: adesso."
+        }
+      }
+    },
+    "set_last_regeneration": {
+      "name": "Imposta ultima rigenerazione",
+      "description": "Imposta la data dell’ultima rigenerazione (ad es. dal display dell’addolcitore). Determina «Prossima rigenerazione al più tardi» e l’avviso «Rigenerazione in ritardo». Contatori e scorta di sale non cambiano.",
+      "fields": {
+        "config_entry": {
+          "name": "Addolcitore",
+          "description": "Necessario solo se sono configurati più addolcitori."
+        },
+        "datetime": {
+          "name": "Data e ora",
+          "description": "Data e ora dell’ultima rigenerazione (non nel futuro)."
+        }
+      }
+    },
+    "set_regenerations_since_refill": {
+      "name": "Imposta rigenerazioni dal riempimento",
+      "description": "Imposta le rigenerazioni note dall’ultimo riempimento completo. La scorta di sale cambia di conseguenza: di (numero precedente − numero nuovo) × sale per rigenerazione, limitata tra 0 e la capacità del serbatoio. Confermare di nuovo lo stesso valore non cambia nulla.",
+      "fields": {
+        "config_entry": {
+          "name": "Addolcitore",
+          "description": "Necessario solo se sono configurati più addolcitori."
+        },
+        "count": {
+          "name": "Numero",
+          "description": "Rigenerazioni dall’ultimo riempimento completo del serbatoio."
+        }
+      }
+    }
+  },
+  "issues": {
+    "unknown_unit": {
+      "title": "Unità del contatore dell’acqua sconosciuta",
+      "description": "Il contatore dell’acqua {entity} dell’addolcitore «{name}» invia l’unità «{unit}». Non è un’unità di volume nota (sono note ad es. L, mL, m³, gal, ft³, CCF). Finché è così, la lettura non viene contata e non viene rilevata alcuna rigenerazione.\n\nImposta un’unità di volume nel sensore o scegli un altro contatore dell’acqua nelle impostazioni dell’integrazione. Questo avviso scompare appena arriva un valore con un’unità nota."
+    },
+    "low_salt": {
+      "title": "Aggiungere sale",
+      "description": "La scorta di sale calcolata dell’addolcitore «{name}» basta solo per {left} rigenerazioni ({stock} kg su {capacity} kg).\n\nAggiungi sale e conferma la quantità in kg: inseriscila in «Quantità di sale aggiunta» (dispositivo «{name}») e premi «Sale aggiunto», premi «Serbatoio pieno» se è pieno, oppure esegui l’azione `water_softener_refill_sensor.refill` con `kg`. Questo avviso resta finché non viene confermata una quantità e la scorta non torna sopra la soglia di avviso."
+    },
+    "low_salt_one": {
+      "title": "Aggiungere sale",
+      "description": "La scorta di sale calcolata dell’addolcitore «{name}» basta solo per {left} rigenerazione ({stock} kg su {capacity} kg).\n\nAggiungi sale e conferma la quantità in kg: inseriscila in «Quantità di sale aggiunta» (dispositivo «{name}») e premi «Sale aggiunto», premi «Serbatoio pieno» se è pieno, oppure esegui l’azione `water_softener_refill_sensor.refill` con `kg`. Questo avviso resta finché non viene confermata una quantità e la scorta non torna sopra la soglia di avviso."
+    },
+    "no_regeneration": {
+      "title": "Nessuna rigenerazione rilevata",
+      "description": "Non è stata rilevata alcuna rigenerazione dell’addolcitore «{name}» dall’inizio del monitoraggio, anche se l’intervallo massimo impostato è trascorso (giorni: {days}). Per questo la scorta di sale non viene ridotta.\n\nControlla nelle impostazioni dell’integrazione: contatore dell’acqua, fascia oraria, «Orologio dell’addolcitore», soglia e «Rigenerazione al più tardi dopo». Il contatore dell’acqua deve inviare più letture nuove nella fascia oraria. Una rigenerazione avvenuta davvero si può aggiungere con l’azione `water_softener_refill_sensor.add_regeneration`. Questo avviso scompare appena viene contata una rigenerazione o impostato «Correggi ultima rigenerazione»."
+    },
+    "regeneration_overdue": {
+      "title": "Rigenerazione in ritardo",
+      "description": "Non è stata rilevata alcuna rigenerazione dell’addolcitore «{name}» nel giorno previsto ({due}) (ultima rigenerazione rilevata: {last}). Intervallo massimo impostato in giorni: {days}. Se non corrisponde al tuo addolcitore, modifica «Rigenerazione al più tardi dopo» in Configura.\n\nPossibili cause: il contatore dell’acqua non era disponibile nella fascia oraria, l’impostazione «Orologio dell’addolcitore» non corrisponde all’apparecchio oppure l’addolcitore è guasto. Una rigenerazione avvenuta davvero si può aggiungere con l’azione `water_softener_refill_sensor.add_regeneration` (facoltativamente con la data `datetime`). Questo avviso scompare appena viene contata di nuovo una rigenerazione."
+    }
+  },
+  "exceptions": {
+    "refill_amount_required": {
+      "message": "Indica la quantità di sale aggiunta in kg (maggiore di 0)."
+    },
+    "datetime_in_future": {
+      "message": "La data non può essere nel futuro."
+    },
+    "negative_count": {
+      "message": "Il numero di rigenerazioni non può essere negativo."
+    },
+    "unknown_entry": {
+      "message": "Voce sconosciuta: {entry_id}"
+    },
+    "no_entry": {
+      "message": "Nessun addolcitore è configurato."
+    },
+    "multiple_entries": {
+      "message": "Sono configurati più addolcitori: indica la voce (config_entry)."
+    },
+    "invalid_amount": {
+      "message": "La quantità di sale deve essere un numero finito."
+    }
+  },
+  "selector": {
+    "clock_mode": {
+      "options": {
+        "standard": "Resta tutto l’anno sull’ora solare",
+        "dst": "Resta tutto l’anno sull’ora legale",
+        "manual": "Viene regolato a mano dopo il cambio dell’ora"
+      }
+    }
+  }
+}

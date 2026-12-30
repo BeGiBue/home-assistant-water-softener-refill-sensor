@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
-from .const import DOMAIN, is_german
+from .const import DOMAIN, device_texts
 
 
 class EnthaertungEntity(CoordinatorEntity[DataUpdateCoordinator]):
@@ -21,10 +21,6 @@ class EnthaertungEntity(CoordinatorEntity[DataUpdateCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            model=(
-                "Regenerations- und Salzüberwachung"
-                if is_german(coordinator.hass.config.language)
-                else "Regeneration and salt monitoring"
-            ),
+            model=device_texts(coordinator.hass.config.language)[1],
             entry_type=DeviceEntryType.SERVICE,
         )

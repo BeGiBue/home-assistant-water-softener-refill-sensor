@@ -1,0 +1,267 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar o descalcificador",
+        "description": "Conta as regenerações através do contador de água e calcula a reserva de sal. Uma regeneração é detetada quando, no intervalo horário, se consome mais água do que o limite.",
+        "data": {
+          "name": "Nome",
+          "water_entity": "Contador de água (leitura)",
+          "capacity_kg": "Capacidade do depósito de sal",
+          "per_regen_kg": "Consumo de sal por regeneração",
+          "initial_stock_kg": "Reserva de sal atual",
+          "threshold_l": "Limite de consumo de água",
+          "window_start_hour": "Intervalo horário de (hora)",
+          "window_end_hour": "Intervalo horário até (hora)",
+          "clock_mode": "Relógio do descalcificador",
+          "warn_remaining": "Avisar quando restarem (regenerações)",
+          "max_interval_days": "Regeneração o mais tardar após (dias, 0 = não verificar)"
+        },
+        "data_description": {
+          "water_entity": "Sensor com a leitura acumulada numa unidade de volume (L, m³, gal, ft³ …), p. ex. o do painel de Energia. Deve enviar valores a cada poucos minutos. Se só enviar de hora a hora, também conta a água consumida antes do intervalo horário.",
+          "capacity_kg": "Quantos quilogramas de sal cabem no depósito?",
+          "per_regen_kg": "Quantos quilogramas de sal consome uma regeneração?",
+          "initial_stock_kg": "Opcional. Deixe vazio se o depósito estiver cheio neste momento.",
+          "threshold_l": "Uma regeneração conta quando, no intervalo horário, se consome mais água do que esta quantidade.",
+          "window_start_hour": "Início do intervalo horário segundo o relógio do descalcificador (predefinição: 2 h).",
+          "window_end_hour": "Fim do intervalo horário (predefinição: 3 h). Tem de ser posterior ao início.",
+          "clock_mode": "O descalcificador não muda sozinho para a hora de verão ou de inverno. O intervalo horário segue o relógio do descalcificador: se este ficar na hora de inverno, no verão o intervalo fica uma hora mais tarde na hora local.",
+          "warn_remaining": "A partir desta reserva calculada aparece um aviso até a reposição ser confirmada.",
+          "max_interval_days": "O descalcificador tem de voltar a regenerar o mais tardar este número de dias após a última regeneração (regeneração de higiene, ver o manual do descalcificador). Se não o fizer, aparece «Regeneração em atraso». Com 0, a verificação está desligada e uma avaria do descalcificador também passa despercebida."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "O fim do intervalo horário tem de ser posterior ao início.",
+      "per_regen_too_large": "O consumo de sal por regeneração não pode exceder a capacidade do depósito.",
+      "stock_too_large": "A reserva de sal atual não pode exceder a capacidade do depósito.",
+      "invalid_number": "Introduza um número finito.",
+      "clock_mode_invalid": "Escolha uma definição válida para o relógio do descalcificador."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Definições do descalcificador",
+        "data": {
+          "water_entity": "Contador de água (leitura)",
+          "capacity_kg": "Capacidade do depósito de sal",
+          "per_regen_kg": "Consumo de sal por regeneração",
+          "threshold_l": "Limite de consumo de água",
+          "window_start_hour": "Intervalo horário de (hora)",
+          "window_end_hour": "Intervalo horário até (hora)",
+          "clock_mode": "Relógio do descalcificador",
+          "warn_remaining": "Avisar quando restarem (regenerações)",
+          "max_interval_days": "Regeneração o mais tardar após (dias, 0 = não verificar)"
+        },
+        "data_description": {
+          "water_entity": "Sensor com a leitura acumulada numa unidade de volume (L, m³, gal, ft³ …). Deve enviar valores a cada poucos minutos. Se só enviar de hora a hora, também conta a água consumida antes do intervalo horário.",
+          "capacity_kg": "Quantos quilogramas de sal cabem no depósito? Uma reserva maior é limitada a este valor.",
+          "per_regen_kg": "Quantos quilogramas de sal consome uma regeneração?",
+          "threshold_l": "Uma regeneração conta quando, no intervalo horário, se consome mais água do que esta quantidade.",
+          "window_start_hour": "Início do intervalo horário segundo o relógio do descalcificador (predefinição: 2 h).",
+          "window_end_hour": "Fim do intervalo horário (predefinição: 3 h). Tem de ser posterior ao início; a avaliação é feita um minuto depois.",
+          "clock_mode": "O descalcificador não muda sozinho para a hora de verão ou de inverno. O intervalo horário segue o relógio do descalcificador: se este ficar na hora de inverno, no verão o intervalo fica uma hora mais tarde na hora local.",
+          "warn_remaining": "A partir desta reserva calculada aparece um aviso até a reposição ser confirmada.",
+          "max_interval_days": "O descalcificador tem de voltar a regenerar o mais tardar este número de dias após a última regeneração (regeneração de higiene, ver o manual do descalcificador). Se não o fizer, aparece «Regeneração em atraso». Com 0, a verificação está desligada e uma avaria do descalcificador também passa despercebida."
+        }
+      }
+    },
+    "error": {
+      "window_invalid": "O fim do intervalo horário tem de ser posterior ao início.",
+      "per_regen_too_large": "O consumo de sal por regeneração não pode exceder a capacidade do depósito.",
+      "invalid_number": "Introduza um número finito.",
+      "clock_mode_invalid": "Escolha uma definição válida para o relógio do descalcificador."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_regenerations": {
+        "name": "Total de regenerações"
+      },
+      "regenerations_since_refill": {
+        "name": "Regenerações desde a reposição"
+      },
+      "salt_stock": {
+        "name": "Reserva de sal"
+      },
+      "salt_level": {
+        "name": "Nível de sal"
+      },
+      "regenerations_left": {
+        "name": "Regenerações restantes"
+      },
+      "last_regeneration": {
+        "name": "Última regeneração"
+      },
+      "last_refill": {
+        "name": "Última reposição"
+      },
+      "window_usage": {
+        "name": "Consumo no intervalo horário"
+      },
+      "next_regeneration_due": {
+        "name": "Próxima regeneração o mais tardar"
+      }
+    },
+    "binary_sensor": {
+      "refill_needed": {
+        "name": "Repor sal"
+      },
+      "regeneration_overdue": {
+        "name": "Regeneração em atraso"
+      }
+    },
+    "number": {
+      "refill_amount": {
+        "name": "Quantidade de sal reposta"
+      },
+      "regenerations_since_refill_input": {
+        "name": "Corrigir regenerações desde a reposição"
+      }
+    },
+    "button": {
+      "confirm_refill": {
+        "name": "Sal reposto"
+      },
+      "confirm_full": {
+        "name": "Depósito cheio"
+      }
+    },
+    "datetime": {
+      "last_regeneration_input": {
+        "name": "Corrigir última regeneração"
+      }
+    }
+  },
+  "services": {
+    "refill": {
+      "name": "Sal reposto",
+      "description": "Confirma que foi reposto sal. A quantidade em kg é obrigatória e é somada à reserva (no máximo até encher o depósito). O aviso termina quando a reserva voltar a ficar acima do limite de aviso.",
+      "fields": {
+        "config_entry": {
+          "name": "Descalcificador",
+          "description": "Só é necessário se houver vários descalcificadores configurados."
+        },
+        "kg": {
+          "name": "Quantidade reposta",
+          "description": "Quantidade reposta em kg (maior do que 0)."
+        }
+      }
+    },
+    "set_salt_stock": {
+      "name": "Definir reserva de sal",
+      "description": "Define a reserva de sal calculada para um valor específico (p. ex. depois de verificar o depósito). «Regenerações desde a reposição» não se altera; os dois valores são independentes.",
+      "fields": {
+        "config_entry": {
+          "name": "Descalcificador",
+          "description": "Só é necessário se houver vários descalcificadores configurados."
+        },
+        "kg": {
+          "name": "Reserva de sal",
+          "description": "Reserva atual em kg."
+        }
+      }
+    },
+    "add_regeneration": {
+      "name": "Adicionar regeneração",
+      "description": "Adiciona manualmente uma regeneração não detetada (os contadores e a reserva de sal são ajustados). Sem data, é usado o momento atual; uma data anterior não faz recuar a última regeneração.",
+      "fields": {
+        "config_entry": {
+          "name": "Descalcificador",
+          "description": "Só é necessário se houver vários descalcificadores configurados."
+        },
+        "count": {
+          "name": "Número",
+          "description": "Número de regenerações a adicionar."
+        },
+        "datetime": {
+          "name": "Data e hora",
+          "description": "Opcional: quando ocorreu a regeneração (não no futuro; sem fuso horário vale a hora local). Predefinição: agora."
+        }
+      }
+    },
+    "set_last_regeneration": {
+      "name": "Definir última regeneração",
+      "description": "Define a data da última regeneração (p. ex. a indicada no ecrã do descalcificador). Determina «Próxima regeneração o mais tardar» e o aviso «Regeneração em atraso». Os contadores e a reserva de sal não se alteram.",
+      "fields": {
+        "config_entry": {
+          "name": "Descalcificador",
+          "description": "Só é necessário se houver vários descalcificadores configurados."
+        },
+        "datetime": {
+          "name": "Data e hora",
+          "description": "Data e hora da última regeneração (não no futuro)."
+        }
+      }
+    },
+    "set_regenerations_since_refill": {
+      "name": "Definir regenerações desde a reposição",
+      "description": "Define as regenerações conhecidas desde a última vez que o depósito ficou cheio. A reserva de sal altera-se em conformidade: em (número anterior − número novo) × sal por regeneração, limitada entre 0 e a capacidade do depósito. Confirmar novamente o mesmo valor não altera nada.",
+      "fields": {
+        "config_entry": {
+          "name": "Descalcificador",
+          "description": "Só é necessário se houver vários descalcificadores configurados."
+        },
+        "count": {
+          "name": "Número",
+          "description": "Regenerações desde a última vez que o depósito ficou cheio."
+        }
+      }
+    }
+  },
+  "issues": {
+    "unknown_unit": {
+      "title": "Unidade do contador de água desconhecida",
+      "description": "O contador de água {entity} do descalcificador «{name}» envia a unidade «{unit}». Não é uma unidade de volume conhecida (são conhecidas p. ex. L, mL, m³, gal, ft³, CCF). Enquanto assim for, a leitura não é contada e nenhuma regeneração é detetada.\n\nDefina uma unidade de volume no sensor ou escolha outro contador de água nas definições da integração. Este aviso desaparece assim que chegar um valor com uma unidade conhecida."
+    },
+    "low_salt": {
+      "title": "Repor sal",
+      "description": "A reserva de sal calculada do descalcificador «{name}» só chega para mais {left} regenerações ({stock} kg de {capacity} kg).\n\nReponha sal e confirme a quantidade em kg: introduza-a em «Quantidade de sal reposta» (dispositivo «{name}») e prima «Sal reposto», prima «Depósito cheio» se estiver cheio, ou execute a ação `water_softener_refill_sensor.refill` com `kg`. Este aviso mantém-se até ser confirmada uma quantidade e a reserva voltar a ficar acima do limite de aviso."
+    },
+    "low_salt_one": {
+      "title": "Repor sal",
+      "description": "A reserva de sal calculada do descalcificador «{name}» só chega para mais {left} regeneração ({stock} kg de {capacity} kg).\n\nReponha sal e confirme a quantidade em kg: introduza-a em «Quantidade de sal reposta» (dispositivo «{name}») e prima «Sal reposto», prima «Depósito cheio» se estiver cheio, ou execute a ação `water_softener_refill_sensor.refill` com `kg`. Este aviso mantém-se até ser confirmada uma quantidade e a reserva voltar a ficar acima do limite de aviso."
+    },
+    "no_regeneration": {
+      "title": "Nenhuma regeneração detetada",
+      "description": "Não foi detetada nenhuma regeneração do descalcificador «{name}» desde o início da monitorização, embora o intervalo máximo configurado já tenha passado (dias: {days}). Por isso, a reserva de sal não é descontada.\n\nVerifique nas definições da integração: contador de água, intervalo horário, «Relógio do descalcificador», limite e «Regeneração o mais tardar após». O contador de água tem de enviar várias leituras novas dentro do intervalo horário. Uma regeneração que tenha ocorrido pode ser adicionada com a ação `water_softener_refill_sensor.add_regeneration`. Este aviso desaparece assim que uma regeneração for contada ou «Corrigir última regeneração» for definido."
+    },
+    "regeneration_overdue": {
+      "title": "Regeneração em atraso",
+      "description": "Não foi detetada nenhuma regeneração do descalcificador «{name}» no dia previsto ({due}) (última regeneração detetada: {last}). Intervalo máximo configurado em dias: {days}. Se não corresponder ao seu descalcificador, altere «Regeneração o mais tardar após» em Configurar.\n\nCausas possíveis: o contador de água esteve indisponível durante o intervalo horário, a definição «Relógio do descalcificador» não corresponde ao aparelho ou o descalcificador está avariado. Uma regeneração que tenha ocorrido pode ser adicionada com a ação `water_softener_refill_sensor.add_regeneration` (opcionalmente com a data `datetime`). Este aviso desaparece assim que uma regeneração voltar a ser contada."
+    }
+  },
+  "exceptions": {
+    "refill_amount_required": {
+      "message": "Indique a quantidade de sal reposta em kg (maior do que 0)."
+    },
+    "datetime_in_future": {
+      "message": "A data não pode estar no futuro."
+    },
+    "negative_count": {
+      "message": "O número de regenerações não pode ser negativo."
+    },
+    "unknown_entry": {
+      "message": "Entrada desconhecida: {entry_id}"
+    },
+    "no_entry": {
+      "message": "Não há nenhum descalcificador configurado."
+    },
+    "multiple_entries": {
+      "message": "Há vários descalcificadores configurados: indique a entrada (config_entry)."
+    },
+    "invalid_amount": {
+      "message": "A quantidade de sal tem de ser um número finito."
+    }
+  },
+  "selector": {
+    "clock_mode": {
+      "options": {
+        "standard": "Fica todo o ano na hora de inverno",
+        "dst": "Fica todo o ano na hora de verão",
+        "manual": "É acertado à mão após a mudança da hora"
+      }
+    }
+  }
+}

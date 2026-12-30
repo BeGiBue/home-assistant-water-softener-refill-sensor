@@ -5,6 +5,7 @@ Signaturen fallen nur hier auf.
 """
 from __future__ import annotations
 
+import json
 import logging
 import pathlib
 from unittest.mock import patch
@@ -498,3 +499,37 @@ async def test_interval_option(berlin, freezer):
     await berlin.async_block_till_done()
     assert berlin.states.get(due).state == "unknown"
     assert berlin.states.get(overdue).state == "off" and key not in notifications(berlin)
+
+
+# ---------------------------------------------------------------- Sprachen
+@pytest.mark.parametrize(
+    ("language", "device", "entity"),
+    [
+        ("es", "Descalcificador", "Reserva de sal"),
+        ("fr", "Adoucisseur d’eau", "Stock de sel"),
+        ("it", "Addolcitore", "Scorta di sale"),
+        ("pt", "Descalcificador", "Reserva de sal"),
+        ("uk", "Пом’якшувач води", "Запас солі"),
+        ("nl", "Water softener", "Salt stock"),
+        ("pt-BR", "Descalcificador", "Reserva de sal"),
+        ("es-419", "Descalcificador", "Reserva de sal"),
+    ],
+)
+async def test_language_of_home_assistant(hass: HomeAssistant, language, device, entity):
+    hass.config.language = language
+    hass.states.async_set(W, "1000", {"unit_of_measurement": "L"})
+    form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    # Ohne Namen gilt der vorgeschlagene
+    data = {key: value for key, value in DATA.items() if key != "name"}
+    done = await hass.config_entries.flow.async_configure(form["flow_id"], data)
+    await hass.async_block_till_done()
+    assert done["title"] == device
+    names = {state.attributes.get("friendly_name") for state in hass.states.async_all()}
+    assert f"{device} {entity}" in names
+    # Auch die Meldungen kommen in dieser Sprache, sonst auf Englisch
+    hass.states.async_set(W, "1001", {"unit_of_measurement": "xyz"})
+    await hass.async_block_till_done()
+    folder = ROOT / "custom_components" / DOMAIN / "translations"
+    path = folder / f"{language}.json"
+    texts = json.loads((path if path.exists() else folder / "en.json").read_text(encoding="utf-8"))
+    assert texts["issues"]["unknown_unit"]["title"] in {note["title"] for note in notifications(hass).values()}

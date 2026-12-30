@@ -12,7 +12,7 @@ Home Assistant integration that counts how often a water softener has regenerate
 
 <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Refill salt: device page, 800 px, light theme">
 
-The integration uses German when Home Assistant is set to German and English otherwise.
+The integration follows the language of Home Assistant: English, French, German, Italian, Portuguese, Spanish or Ukrainian. Regional variants of Portuguese and Spanish use the European texts. Any other language shows English.
 
 ### How it works
 
@@ -95,7 +95,7 @@ Home-Assistant-Integration für Enthärtungsanlagen. Sie zählt die Regeneration
 
 <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-water-softener-refill-sensor/main/docs/assets/water-softener-refill-device-800-light.png" width="800" alt="Salz nachfüllen: Geräteansicht, 800 px, helles Theme">
 
-Ist Home Assistant auf Deutsch eingestellt, erscheint die Integration auf Deutsch. Sonst erscheint sie auf Englisch.
+Die Integration richtet sich nach der Sprache von Home Assistant: Deutsch, Englisch, Französisch, Italienisch, Portugiesisch, Spanisch oder Ukrainisch. Regionale Varianten von Portugiesisch und Spanisch zeigen die europäischen Texte. Bei jeder anderen Sprache erscheint sie auf Englisch.
 
 ### So funktioniert es
 

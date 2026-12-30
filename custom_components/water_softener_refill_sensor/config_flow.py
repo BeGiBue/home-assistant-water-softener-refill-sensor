@@ -41,7 +41,7 @@ from .const import (
     DEFAULT_WINDOW_END,
     DEFAULT_WINDOW_START,
     DOMAIN,
-    default_name,
+    device_texts,
 )
 from .logic import CLOCK_MODES, finite_float
 
@@ -123,7 +123,7 @@ class EnthaertungConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        defaults: dict[str, Any] = {CONF_NAME: default_name(self.hass.config.language)}
+        defaults: dict[str, Any] = {CONF_NAME: device_texts(self.hass.config.language)[0]}
         if user_input is not None:
             try:
                 data = _normalize(user_input)
